@@ -1,0 +1,36 @@
+# Local demo environment: the API on http://localhost:8000 backed by MySQL 8.4.
+#
+#   docker compose up --build
+#
+# The database is migrated and filled with demo data on the first start.
+# The app's settings come from .env.docker, which is copied into the image.
+services:
+    app:
+        build: .
+        ports:
+            - "${APP_PORT:-8000}:8000"
+        command: sh -c "php artisan migrate --force --seed && php artisan serve --host=0.0.0.0 --port=8000"
+        depends_on:
+            mysql:
+                condition: service_healthy
+
+    mysql:
+        image: mysql:8.4
+        environment:
+            MYSQL_DATABASE: rbac
+            MYSQL_USER: rbac
+            MYSQL_PASSWORD: secret
+            MYSQL_ROOT_PASSWORD: secret
+        ports:
+            # 3307 on the host, so it does not clash with a MySQL already running there.
+            - "${FORWARD_DB_PORT:-3307}:3306"
+        volumes:
+            - mysql-data:/var/lib/mysql
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+            interval: 3s
+            timeout: 3s
+            retries: 20
+
+volumes:
+    mysql-data:
