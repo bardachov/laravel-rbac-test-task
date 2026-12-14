@@ -6,6 +6,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use stdClass;
 use Tests\TestCase;
 
 class UserPermissionsApiTest extends TestCase
@@ -141,5 +142,24 @@ class UserPermissionsApiTest extends TestCase
         $this->putJson($url, ['permission_ids' => ['x']])->assertUnprocessable()->assertJsonValidationErrors('permission_ids.0');
 
         $this->assertDatabaseEmpty('permission_user');
+    }
+
+    public function test_a_json_object_is_not_accepted_as_a_list_of_ids(): void
+    {
+        $user = User::factory()->create();
+        $permission = Permission::factory()->create();
+        $user->permissions()->attach($permission);
+        $url = "/api/users/{$user->id}/permissions";
+
+        // {} must not be read as "an empty list", which on PUT means "revoke everything".
+        $this->putJson($url, ['permission_ids' => new stdClass])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('permission_ids');
+
+        $this->postJson($url, ['permission_ids' => ['first' => $permission->id]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('permission_ids');
+
+        $this->assertDatabaseCount('permission_user', 1);
     }
 }

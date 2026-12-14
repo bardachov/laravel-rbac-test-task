@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\AccessManager;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Demo data: a small print-shop team.
@@ -63,38 +64,43 @@ class DatabaseSeeder extends Seeder
 
     public function run(AccessManager $access): void
     {
-        // Seed an empty database only. Running the seeder again must not bring
-        // back demo assignments that were deliberately revoked through the API.
-        if (User::query()->exists()) {
-            $this->command?->warn('The database already has users, demo data was not seeded again. Run "php artisan migrate:fresh --seed" to start over.');
+        // All or nothing. Without the transaction a seed that is interrupted
+        // halfway would leave a database that either fails on the next start
+        // (roles exist, users do not) or looks seeded and never gets the rest.
+        DB::transaction(function () use ($access): void {
+            // Seed an empty database only. Running the seeder again must not bring
+            // back demo assignments that were deliberately revoked through the API.
+            if (User::query()->exists()) {
+                $this->command?->warn('The database already has users, demo data was not seeded again. Run "php artisan migrate:fresh --seed" to start over.');
 
-            return;
-        }
+                return;
+            }
 
-        /** @var Collection<string, int> $permissionIds permission name => id */
-        $permissionIds = collect(self::PERMISSIONS)->map(
-            fn (string $description, string $name): int => Permission::query()
-                ->create(['name' => $name, 'description' => $description])->id,
-        );
+            /** @var Collection<string, int> $permissionIds permission name => id */
+            $permissionIds = collect(self::PERMISSIONS)->map(
+                fn (string $description, string $name): int => Permission::query()
+                    ->create(['name' => $name, 'description' => $description])->id,
+            );
 
-        /** @var Collection<string, int> $roleIds role name => id */
-        $roleIds = collect(self::ROLES)->map(function (array $definition, string $name) use ($access, $permissionIds): int {
-            $role = Role::query()->create(['name' => $name, 'description' => $definition['description']]);
+            /** @var Collection<string, int> $roleIds role name => id */
+            $roleIds = collect(self::ROLES)->map(function (array $definition, string $name) use ($access, $permissionIds): int {
+                $role = Role::query()->create(['name' => $name, 'description' => $definition['description']]);
 
-            $access->grant($role->permissions(), $permissionIds->only($definition['permissions'])->values()->all());
+                $access->grant($role->permissions(), $permissionIds->only($definition['permissions'])->values()->all());
 
-            return $role->id;
+                return $role->id;
+            });
+
+            foreach (self::USERS as $definition) {
+                $user = User::query()->create([
+                    'name' => $definition['name'],
+                    'email' => $definition['email'],
+                    'password' => 'password',
+                ]);
+
+                $access->grant($user->roles(), $roleIds->only($definition['roles'])->values()->all());
+                $access->grant($user->permissions(), $permissionIds->only($definition['permissions'])->values()->all());
+            }
         });
-
-        foreach (self::USERS as $definition) {
-            $user = User::query()->create([
-                'name' => $definition['name'],
-                'email' => $definition['email'],
-                'password' => 'password',
-            ]);
-
-            $access->grant($user->roles(), $roleIds->only($definition['roles'])->values()->all());
-            $access->grant($user->permissions(), $permissionIds->only($definition['permissions'])->values()->all());
-        }
     }
 }

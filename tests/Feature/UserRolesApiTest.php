@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use stdClass;
 use Tests\TestCase;
 
 class UserRolesApiTest extends TestCase
@@ -139,5 +140,24 @@ class UserRolesApiTest extends TestCase
             ->assertUnprocessable();
 
         $this->assertDatabaseEmpty('role_user');
+    }
+
+    public function test_a_json_object_is_not_accepted_as_a_list_of_ids(): void
+    {
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+        $user->roles()->attach($role);
+
+        // PHP decodes {} and [] to the same empty array, so without a look at
+        // the raw payload this PUT would silently remove every role.
+        $this->putJson("/api/users/{$user->id}/roles", ['role_ids' => new stdClass])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('role_ids');
+
+        $this->postJson("/api/users/{$user->id}/roles", ['role_ids' => ['first' => $role->id]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('role_ids');
+
+        $this->assertDatabaseCount('role_user', 1);
     }
 }

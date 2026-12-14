@@ -1,6 +1,10 @@
 .git
 .github
+# Local environment files can hold real credentials. Only the committed
+# .env.docker, which the image is built from, goes into the build context.
 .env
+.env.*
+!.env.docker
 vendor
 node_modules
 database/*.sqlite*

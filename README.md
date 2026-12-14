@@ -20,7 +20,7 @@ Everything above is implemented, including the bonus.
 docker compose up --build
 ```
 
-The API is on <http://localhost:8000>. The first start creates the MySQL schema and the demo data.
+The API is on <http://localhost:8000>. The first start creates the MySQL schema and the demo data. Both ports (8000 for the API, 3307 for MySQL) are published on `127.0.0.1` only, because the demo has no authentication and uses demo credentials.
 
 ```bash
 docker compose exec app php artisan test   # runs on in-memory SQLite, the demo data is not touched
@@ -38,7 +38,7 @@ To use MySQL instead of SQLite, start one with `docker compose up -d mysql` (it 
 
 ## Demo data
 
-Three roles (`admin` = 1, `manager` = 2, `operator` = 3), eight permissions, six users. Every user shows a different way permissions can add up.
+Three roles (`admin` = 1, `manager` = 2, `operator` = 3), eight permissions, six users. Every user shows a different way permissions can add up. The seeder runs in one transaction and does nothing when users already exist, so an interrupted first start leaves an empty database rather than half of the demo data.
 
 | id | email | roles | direct permissions | what it shows |
 |---|---|---|---|---|
@@ -111,7 +111,7 @@ curl localhost:8000/api/access-logs
 - **POST is idempotent.** Assigning a role the user already has changes nothing, returns 200 and writes nothing to the log.
 - **PUT logs only the difference.** Replacing `[1, 2]` with `[2, 3]` logs "revoked 1" and "granted 3".
 - **DELETE answers 404 for something that is not assigned.** That includes a permission the user only inherits from a role: it has to be removed from the role, or the role from the user.
-- **Validation rejects the whole request** (422) if any id is unknown, duplicated or not an integer. Nothing is half-applied.
+- **Validation rejects the whole request** (422) if any id is unknown, duplicated or not an integer, or if the ids arrive as a JSON object (`{"role_ids": {}}`) instead of an array. Nothing is half-applied.
 - An unknown user or role is a 404 with `{"message": "Resource not found."}`.
 
 ## Data model
@@ -189,9 +189,10 @@ Where to look:
 | `app/Events/AccessChanged.php` | What changed: subject, kind of target, granted ids, revoked ids, actor |
 | `app/Listeners/RecordAccessChange.php` | Writes the audit log |
 | `app/Http` | Thin controllers, validation in form requests, JSON shape in resources |
+| `app/Rules/JsonList.php` | Rejects a JSON object where a list of ids is expected (PHP decodes `{}` and `[]` to the same empty array) |
 | `routes/api.php` | All routes on one page |
 | `database/migrations`, `database/seeders` | Schema and demo data |
-| `tests/Feature` | 55 tests: relationships, effective permissions, every endpoint, the audit log |
+| `tests/Feature` | 60 tests: relationships, effective permissions, every endpoint, the audit log, the seeder |
 
 ## Design decisions
 
@@ -207,7 +208,7 @@ Where to look:
 
 **The audit log is written in the same transaction as the change.** The listener is synchronous and the event is dispatched inside `DB::transaction()`. Either both the assignment and its log rows are committed, or neither is. A test proves the rollback. A queued listener would be faster for the request but could lose the log entry or log a change that was rolled back.
 
-**Concurrent requests are serialised per user.** `AccessManager` locks the user (or role) row with `SELECT ... FOR UPDATE` before reading the current assignments. In an experiment on MySQL 8.4 with 8 parallel processes granting the same role, 275 of 320 requests failed with a duplicate-key error without the lock, and none failed with it.
+**Concurrent requests are serialised per user.** `AccessManager` locks the user (or role) row with `SELECT ... FOR UPDATE` before reading the current assignments. In an experiment on MySQL 8.4 with 8 parallel processes granting the same role, 275 of 320 requests failed with a duplicate-key error without the lock, and none failed with it. SQLite has no row locks and ignores `FOR UPDATE`, so its connection is configured with `transaction_mode = IMMEDIATE` and a 5 second `busy_timeout`: a transaction takes the write lock when it begins and the next writer waits for it. The same experiment on SQLite went from 136 of 320 requests failing with "database is locked" to none. Laravel applies the transaction mode on PHP 8.4 and newer only; on PHP 8.3 concurrent writes to SQLite can still fail with "database is locked", which loses the request but never the consistency of the data.
 
 **One generic event instead of many specific ones.** `AccessChanged` carries the subject, the kind of target and the ids that were granted and revoked. It is dispatched only when something really changed.
 
@@ -220,7 +221,7 @@ Where to look:
 ## Quality checks
 
 ```bash
-composer test      # 55 feature tests
+composer test      # 60 feature tests
 composer lint      # Laravel Pint
 composer analyse   # Larastan (PHPStan) at level 8
 ```

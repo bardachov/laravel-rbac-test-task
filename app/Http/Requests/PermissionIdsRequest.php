@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Permission;
+use App\Rules\JsonList;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +20,7 @@ class PermissionIdsRequest extends FormRequest
         return [
             // PUT replaces the whole set, so an empty list is meaningful there
             // ("remove every permission"). For POST an empty list is a client mistake.
-            'permission_ids' => [$this->isMethod('PUT') ? 'present' : 'required', 'array'],
+            'permission_ids' => [$this->isMethod('PUT') ? 'present' : 'required', new JsonList($this)],
             'permission_ids.*' => ['integer', 'distinct', Rule::exists(Permission::class, 'id')],
         ];
     }
