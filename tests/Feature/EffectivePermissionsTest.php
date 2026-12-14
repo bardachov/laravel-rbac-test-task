@@ -6,6 +6,7 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class EffectivePermissionsTest extends TestCase
@@ -135,6 +136,41 @@ class EffectivePermissionsTest extends TestCase
 
         $this->assertTrue($user->hasRole('manager'));
         $this->assertFalse($user->hasRole('admin'));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function namesThatOnlyLookAlike(): array
+    {
+        return [
+            'another case' => ['ORDERS.VIEW'],
+            'an accent' => ["orders.vi\u{00E9}w"],
+            'a trailing space' => ['orders.view '],
+        ];
+    }
+
+    #[DataProvider('namesThatOnlyLookAlike')]
+    public function test_a_name_that_only_looks_alike_is_not_the_permission(string $lookalike): void
+    {
+        // MySQL's default collation calls these equal to "orders.view", and
+        // SQLite does not. A check for access has to give one answer on both.
+        $user = User::factory()->create();
+        $user->permissions()->attach(Permission::factory()->create(['name' => 'orders.view']));
+
+        $this->assertTrue($user->hasPermission('orders.view'));
+        $this->assertFalse($user->hasPermission($lookalike));
+        $this->assertFalse($user->can($lookalike));
+    }
+
+    public function test_a_name_that_only_looks_alike_is_not_the_role(): void
+    {
+        $user = User::factory()->create();
+        $user->roles()->attach(Role::factory()->create(['name' => 'manager']));
+
+        $this->assertTrue($user->hasRole('manager'));
+        $this->assertFalse($user->hasRole('Manager'));
+        $this->assertFalse($user->hasRole('manager '));
     }
 
     public function test_permissions_work_with_laravel_authorization(): void

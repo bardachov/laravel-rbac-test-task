@@ -209,7 +209,7 @@ Where to look:
 | `app/Http/Middleware/RefuseUnknownHosts.php` | Answers 400 to a host name the application is not known by, which is what DNS rebinding relies on |
 | `routes/api.php` | All routes on one page |
 | `database/migrations`, `database/seeders` | Schema and demo data |
-| `tests/Feature` | 98 tests: relationships, effective permissions, every endpoint, the audit log, the seeder, the Postman collection |
+| `tests/Feature` | 102 tests: relationships, effective permissions, every endpoint, the audit log, the seeder, the Postman collection |
 | `postman` | The Postman collection: every route, with tests |
 
 ## Design decisions
@@ -239,7 +239,7 @@ Where to look:
 ## Quality checks
 
 ```bash
-composer test      # 98 feature tests
+composer test      # 102 feature tests
 composer lint      # Laravel Pint
 composer analyse   # Larastan (PHPStan) at level 8
 ```
@@ -257,5 +257,6 @@ These are deliberate omissions for a test task, not oversights.
 - **Validation runs one `exists` query per id.** Fine for a handful of ids; a custom rule with a single `WHERE id IN (...)` would fix it.
 - **The log stores ids, not names.** After a role is deleted its log entries remain but show `"name": null`.
 - **No CRUD for users, roles and permissions themselves.** They come from the seeder.
+- **Whether two names are the same name is up to the database.** MySQL's default collation refuses `Manager` next to `manager` in the unique index, SQLite accepts both. The checks `hasRole()` and `hasPermission()` do not follow it: they compare the name exactly on both engines, so `can('ORDERS.VIEW')` is false everywhere. Names are created only by the seeder, so nothing in the API runs into the difference.
 - **SQLite is the convenience database, not the target.** With `transaction_mode = IMMEDIATE` every transaction takes SQLite's single write lock, including the read-only one around the permission listing. On PHP 8.4+ concurrent requests against a SQLite file therefore queue up behind each other, and one that waits longer than the 5 second busy timeout fails. MySQL, which the Docker demo and the second CI job use, has neither limit.
 - **The Docker image runs PHP's built-in server.** It is a demo environment, not a production setup.

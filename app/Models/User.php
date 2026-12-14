@@ -68,17 +68,24 @@ class User extends Authenticatable
             ->get());
     }
 
+    /**
+     * The database picks the candidates and PHP compares once more, exactly.
+     * For MySQL's default collation "MANAGER" and "manager " are the same name
+     * as "manager", for SQLite they are not, and a check for access must not
+     * depend on the engine underneath.
+     */
     public function hasRole(string $name): bool
     {
-        return $this->roles()->where('name', $name)->exists();
+        return in_array($name, $this->roles()->where('name', $name)->pluck('name')->all(), true);
     }
 
     /**
      * Whether the user holds the permission, directly or through a role.
+     * The name is compared exactly, for the same reason as in hasRole().
      */
     public function hasPermission(string $name): bool
     {
-        return Permission::query()->grantedTo($this)->where('name', $name)->exists();
+        return in_array($name, Permission::query()->grantedTo($this)->where('name', $name)->pluck('name')->all(), true);
     }
 
     /**

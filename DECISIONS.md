@@ -1,6 +1,6 @@
 # Ролі та права: рішення на одній сторінці
 
-Виконано все, разом із бонусним listener: Laravel 13, 16 маршрутів JSON API, 98 тестів, CI зелений. Запуск: `docker compose up --build`. Докладно, англійською: [README.md](README.md).
+Виконано все, разом із бонусним listener: Laravel 13, 16 маршрутів JSON API, 102 тести, CI зелений. Запуск: `docker compose up --build`. Докладно, англійською: [README.md](README.md).
 
 ## Вимоги завдання
 
