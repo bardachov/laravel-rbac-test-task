@@ -1,0 +1,3376 @@
+{
+  "info": {
+    "_postman_id": "5c1d5a3e-6f0b-4c52-9d0e-8a1f2b7c9e41",
+    "name": "Roles and permissions API",
+    "description": "Every endpoint of the roles-and-permissions API, with the cases that must fail next to the ones that must work.\n\n## Setup\n\n1. Start the API: `docker compose up --build`, or `composer setup && php artisan serve` without Docker.\n2. The collection variable `baseUrl` is `http://localhost:8000`. Change it on the collection's **Variables** tab if the API listens elsewhere.\n\n## How to read it\n\n- Folder 1 is read-only. Folders 2 to 4 are one per kind of assignment, each with the working requests first and an **Edge cases** folder after them. Folder 5 shows what the audit log records.\n- Ids in a URL are path variables (`:user`, `:role`, `:permission`). Their values and what they stand for are on the **Params** tab of each request.\n- Every request has tests. Open the **Test Results** tab of a response, or run the whole collection with the Collection Runner.\n\n## Demo data\n\nThe tests expect the seeded demo data: roles `admin` = 1, `manager` = 2, `operator` = 3; permissions 1 to 8; users 1 to 6. Requests that change something work on user 6 (seeded with no roles and no permissions) and on the operator role, and each folder puts back what it changed. A full run from top to bottom therefore leaves the assignments as they were. Only the audit log grows.\n\nTo start over: `php artisan migrate:fresh --seed` (with Docker: `docker compose exec app php artisan migrate:fresh --seed`).\n\n## From the command line\n\n```\nnpx newman run postman/roles-and-permissions.postman_collection.json\n```",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Start here",
+      "description": "Read-only requests: the list of endpoints and the reference lists with the ids that the other folders use.",
+      "item": [
+        {
+          "name": "List of endpoints (bare host)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Lists the 16 API endpoints\", () => {",
+                  "    pm.expect(pm.response.json().endpoints).to.have.lengthOf(16);",
+                  "    pm.expect(pm.response.json().endpoints).to.include(\"GET /api/users/{user}/permissions\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            },
+            "description": "What somebody sees when they open the host in a browser. The list is read from the router, so it cannot go out of date."
+          },
+          "response": []
+        },
+        {
+          "name": "List of endpoints (API root)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Lists the 16 API endpoints\", () => {",
+                  "    pm.expect(pm.response.json().endpoints).to.have.lengthOf(16);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api"
+              ]
+            },
+            "description": "The same list at the root of the API."
+          },
+          "response": []
+        },
+        {
+          "name": "Health check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/up",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "up"
+              ]
+            },
+            "description": "Laravel's built-in health check. It answers 200 with a small HTML page when the application boots, which is what a load balancer or a container orchestrator polls."
+          },
+          "response": []
+        },
+        {
+          "name": "Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"The six demo users, each with a list of roles\", () => {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.meta.total).to.eql(6);",
+                  "    body.data.forEach((user) => pm.expect(user.roles).to.be.an(\"array\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number. A page past the end is an empty list, not an error."
+                }
+              ]
+            },
+            "description": "All users with their roles, 15 per page. Roles are eager-loaded: one extra query for the whole page, not one per user."
+          },
+          "response": []
+        },
+        {
+          "name": "Roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"admin, manager, operator\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names).to.eql([\"admin\", \"manager\", \"operator\"]);",
+                  "});",
+                  "pm.test(\"Each role carries its permissions and a users_count\", () => {",
+                  "    pm.response.json().data.forEach((role) => {",
+                  "        pm.expect(role.permissions).to.be.an(\"array\");",
+                  "        pm.expect(role.users_count).to.be.a(\"number\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles"
+              ]
+            },
+            "description": "All roles with their permissions and the number of users that have each role."
+          },
+          "response": []
+        },
+        {
+          "name": "Permissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"The eight demo permissions\", () => pm.expect(pm.response.json().data).to.have.lengthOf(8));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "permissions"
+              ]
+            },
+            "description": "All permissions, sorted by name."
+          },
+          "response": []
+        },
+        {
+          "name": "Audit log",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Newest first\", () => {",
+                  "    const ids = pm.response.json().data.map((entry) => entry.id);",
+                  "    pm.expect(ids).to.eql([...ids].sort((a, b) => b - a));",
+                  "});",
+                  "pm.test(\"Each entry says who got or lost what\", () => {",
+                  "    const entry = pm.response.json().data[0];",
+                  "    pm.expect(entry.action).to.be.oneOf([\"granted\", \"revoked\"]);",
+                  "    pm.expect(entry.subject).to.have.keys([\"type\", \"id\", \"name\"]);",
+                  "    pm.expect(entry.target).to.have.keys([\"type\", \"id\", \"name\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/access-logs?page=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "access-logs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number."
+                }
+              ]
+            },
+            "description": "Every grant and revoke, newest first, 15 per page. The seeder assigns through the same service as the API, so the log is not empty on a fresh database. Folder 5 shows what does and does not reach the log."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Roles of a user",
+      "description": "Assign roles to a user and list them. The requests run on user 6 (seeded with nothing) and the last one removes every role again.",
+      "item": [
+        {
+          "name": "List the roles of a user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"A list of roles\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "roles"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                }
+              ]
+            },
+            "description": "**Mandatory part of the task: all roles of the selected user.** Sorted by name."
+          },
+          "response": []
+        },
+        {
+          "name": "Assign a role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"The user has the manager role\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names.filter((name) => name === \"manager\")).to.have.lengthOf(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "roles"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                }
+              ]
+            },
+            "description": "POST adds to what the user already has. The answer is the full list of the user's roles after the change.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role_ids\": [2]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Assign the same role again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Still exactly one manager role\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names.filter((name) => name === \"manager\")).to.have.lengthOf(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "roles"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                }
+              ]
+            },
+            "description": "POST is idempotent: the role is already there, so nothing changes, the answer is still 200 and nothing is written to the audit log (folder 5 proves the last part).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role_ids\": [2]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Replace the roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Exactly manager and operator\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names).to.eql([\"manager\", \"operator\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "roles"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                }
+              ]
+            },
+            "description": "PUT makes the roles exactly the given list: what is missing from the list is taken away, what is new is added. Only the difference reaches the audit log.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role_ids\": [2, 3]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Take one role away",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204 No Content\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Body is empty\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/roles/:role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "roles",
+                ":role"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                },
+                {
+                  "key": "role",
+                  "value": "3",
+                  "description": "operator (seeded with orders.view, orders.update, warehouse.view, warehouse.manage)"
+                }
+              ]
+            },
+            "description": "204 without a body."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove every role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No roles left\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "roles"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                }
+              ]
+            },
+            "description": "An empty list is valid for PUT and means \"no roles\". It also puts user 6 back to the seeded state.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role_ids\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Edge cases",
+          "description": "Requests that must fail, and how. None of them changes anything. They assume that user 6 has no roles, which is how the requests above leave it.\n\nThe three write endpoints (roles of a user, permissions of a user, permissions of a role) share the same validation, so the full set is shown once, here.",
+          "item": [
+            {
+              "name": "Take away a role the user does not have",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 404 Not Found\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Body is the generic not-found message\", () => {",
+                      "    pm.expect(pm.response.json()).to.eql({ message: \"Resource not found.\" });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles/:role",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles",
+                    ":role"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    },
+                    {
+                      "key": "role",
+                      "value": "1",
+                      "description": "admin"
+                    }
+                  ]
+                },
+                "description": "The route is scoped: `{role}` is looked up among the user's own roles, so a role that exists but is not assigned is a 404, the same as a role that does not exist."
+              },
+              "response": []
+            },
+            {
+              "name": "Unknown user",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 404 Not Found\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Body is the generic not-found message\", () => {",
+                      "    pm.expect(pm.response.json()).to.eql({ message: \"Resource not found.\" });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "999",
+                      "description": "There is no user with this id."
+                    }
+                  ]
+                },
+                "description": "The message is deliberately generic. Laravel's default would read \"No query results for model [App\\Models\\User] 999\" and tell the client about internal class names."
+              },
+              "response": []
+            },
+            {
+              "name": "Id in the URL that is not a number",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 404 Not Found\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Body is the generic not-found message\", () => {",
+                      "    pm.expect(pm.response.json()).to.eql({ message: \"Resource not found.\" });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "1abc",
+                      "description": "Not a number."
+                    }
+                  ]
+                },
+                "description": "The routes accept digits only. Without that constraint MySQL would compare the string `1abc` with the integer column as 1 and the request would quietly act on user 1."
+              },
+              "response": []
+            },
+            {
+              "name": "Unknown role id in the list",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at role_ids.1\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"role_ids.1\");",
+                      "});",
+                      "pm.test(\"The message says: invalid\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"role_ids.1\"][0]).to.include(\"invalid\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "Role 1 exists, role 999 does not. Validation rejects the whole request: nothing is assigned. The next request checks that role 1 was not assigned on the way.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"role_ids\": [1, 999]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "...and nothing was half-applied",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"The admin role was not assigned\", () => {",
+                      "    const names = pm.response.json().data.map((item) => item.name);",
+                      "    pm.expect(names).to.not.include(\"admin\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "The previous request named a valid role next to an invalid one. The valid one must not have been assigned."
+              },
+              "response": []
+            },
+            {
+              "name": "The same id twice",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at role_ids.0\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"role_ids.0\");",
+                      "});",
+                      "pm.test(\"The message says: duplicate\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"role_ids.0\"][0]).to.include(\"duplicate\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "A duplicate is almost always a client bug, so it is reported instead of being silently merged.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"role_ids\": [1, 1]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Id as a string",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at role_ids.0\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"role_ids.0\");",
+                      "});",
+                      "pm.test(\"The message says: must be an integer\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"role_ids.0\"][0]).to.include(\"must be an integer\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "Ids have to be JSON integers. Laravel's plain `integer` rule would accept `\"1\"`; the API uses `integer:strict`.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"role_ids\": [\"1\"]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Id as \"+1\"",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at role_ids.0\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"role_ids.0\");",
+                      "});",
+                      "pm.test(\"The message says: must be an integer\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"role_ids.0\"][0]).to.include(\"must be an integer\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "The reason for the strict rule. The plain `integer` rule lets `\"+1\"` through, and Eloquent's `sync()` compares ids as strings: on a PUT, `\"+1\"` detached role 1 and never attached it again. The request answered 200 and the user lost the role.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"role_ids\": [\"+1\"]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Id as a boolean",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at role_ids.0\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"role_ids.0\");",
+                      "});",
+                      "pm.test(\"The message says: must be an integer\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"role_ids.0\"][0]).to.include(\"must be an integer\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "PHP's loose integer check reads `true` as 1, so without the strict rule this request assigned role 1.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"role_ids\": [true]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Id as a float",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at role_ids.0\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"role_ids.0\");",
+                      "});",
+                      "pm.test(\"The message says: must be an integer\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"role_ids.0\"][0]).to.include(\"must be an integer\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "`1.0` is a float in JSON. It is rejected like the other values that only look like 1.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"role_ids\": [1.0]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Object instead of a list",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at role_ids\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"role_ids\");",
+                      "});",
+                      "pm.test(\"The message says: must be a list\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"role_ids\"][0]).to.include(\"must be a list\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "PHP decodes `{}` and `[]` to the same empty array, so Laravel's own `array` rule cannot tell them apart. On a PUT that matters: `{}` would be read as \"remove every role\". A custom rule looks at the raw JSON instead.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"role_ids\": {}}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Empty list on POST",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at role_ids\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"role_ids\");",
+                      "});",
+                      "pm.test(\"The message says: required\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"role_ids\"][0]).to.include(\"required\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "Adding nothing is a client mistake. An empty list is meaningful only for PUT, where it means \"remove everything\".",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"role_ids\": []}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Missing field on PUT",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at role_ids\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"role_ids\");",
+                      "});",
+                      "pm.test(\"The message says: must be present\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"role_ids\"][0]).to.include(\"must be present\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "PUT accepts an empty list but not a missing field: a body without `role_ids` must not be read as \"remove every role\".",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Malformed JSON",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at role_ids\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"role_ids\");",
+                      "});",
+                      "pm.test(\"The message says: required\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"role_ids\"][0]).to.include(\"required\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "A limitation worth knowing: Laravel treats a body it cannot parse as an empty one, so the answer is 422 \"field is required\" and not 400 \"malformed JSON\".",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"role_ids\": [2",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Form-encoded body",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at role_ids.0\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"role_ids.0\");",
+                      "});",
+                      "pm.test(\"The message says: must be an integer\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"role_ids.0\"][0]).to.include(\"must be an integer\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "The API speaks JSON only. Form fields always arrive as strings, and the strict integer rule rejects strings.",
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "role_ids[]",
+                      "value": "2"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Method the route does not support",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 405 Method Not Allowed\", () => pm.response.to.have.status(405));",
+                      "pm.test(\"The message names the supported methods\", () => {",
+                      "    pm.expect(pm.response.json().message).to.include(\"Supported methods: GET, HEAD, POST, PUT\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "There is no PATCH: POST adds, PUT replaces, DELETE removes one."
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Permissions of a user",
+      "description": "List everything a user may do, and grant permissions directly. POST, PUT and DELETE work on the direct permissions only; the ones a user inherits from roles are changed through the role.",
+      "item": [
+        {
+          "name": "List all permissions of a user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Four permissions, sorted by name\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names).to.eql([\"orders.update\", \"orders.view\", \"warehouse.manage\", \"warehouse.view\"]);",
+                  "});",
+                  "pm.test(\"orders.view: direct = true, via roles = operator\", () => {",
+                  "    const permission = pm.response.json().data.find((item) => item.name === \"orders.view\");",
+                  "    pm.expect(permission.direct).to.eql(true);",
+                  "    pm.expect(permission.via_roles).to.eql([\"operator\"]);",
+                  "});",
+                  "pm.test(\"orders.update: direct = false, via roles = operator\", () => {",
+                  "    const permission = pm.response.json().data.find((item) => item.name === \"orders.update\");",
+                  "    pm.expect(permission.direct).to.eql(false);",
+                  "    pm.expect(permission.via_roles).to.eql([\"operator\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "permissions"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "3",
+                  "description": "Iryna Operator: the operator role, plus orders.view granted directly."
+                }
+              ]
+            },
+            "description": "**Mandatory part of the task: all permissions of the selected user**, the direct ones and the ones inherited through roles, without duplicates. Each entry says where it comes from: `direct` and `via_roles`.\n\nUser 3 has orders.view twice, directly and through the operator role. It is listed once, with both origins."
+          },
+          "response": []
+        },
+        {
+          "name": "A user with two overlapping roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"orders.view: direct = false, via roles = manager, operator\", () => {",
+                  "    const permission = pm.response.json().data.find((item) => item.name === \"orders.view\");",
+                  "    pm.expect(permission.direct).to.eql(false);",
+                  "    pm.expect(permission.via_roles).to.eql([\"manager\", \"operator\"]);",
+                  "});",
+                  "pm.test(\"products.manage: direct = false, via roles = manager\", () => {",
+                  "    const permission = pm.response.json().data.find((item) => item.name === \"products.manage\");",
+                  "    pm.expect(permission.direct).to.eql(false);",
+                  "    pm.expect(permission.via_roles).to.eql([\"manager\"]);",
+                  "});",
+                  "pm.test(\"warehouse.manage: direct = false, via roles = operator\", () => {",
+                  "    const permission = pm.response.json().data.find((item) => item.name === \"warehouse.manage\");",
+                  "    pm.expect(permission.direct).to.eql(false);",
+                  "    pm.expect(permission.via_roles).to.eql([\"operator\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "permissions"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "4",
+                  "description": "Andrii Lead: two overlapping roles, manager and operator."
+                }
+              ]
+            },
+            "description": "User 4 is both manager and operator. A permission that both roles bring is listed once and names both roles."
+          },
+          "response": []
+        },
+        {
+          "name": "Grant a direct permission",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"orders.delete: direct = true, via roles = none\", () => {",
+                  "    const permission = pm.response.json().data.find((item) => item.name === \"orders.delete\");",
+                  "    pm.expect(permission.direct).to.eql(true);",
+                  "    pm.expect(permission.via_roles).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "permissions"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                }
+              ]
+            },
+            "description": "POST adds to the direct permissions the user already has. The answer is the full list of effective permissions after the change.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"permission_ids\": [4]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Replace the direct permissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"The direct ones are exactly orders.create and orders.view\", () => {",
+                  "    const names = pm.response.json().data.filter((item) => item.direct).map((item) => item.name);",
+                  "    pm.expect(names).to.eql([\"orders.create\", \"orders.view\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "permissions"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                }
+              ]
+            },
+            "description": "PUT makes the direct permissions exactly the given list. Inherited permissions are not affected.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"permission_ids\": [1, 2]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Take one direct permission away",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204 No Content\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Body is empty\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/permissions/:permission",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "permissions",
+                ":permission"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                },
+                {
+                  "key": "permission",
+                  "value": "2",
+                  "description": "orders.create"
+                }
+              ]
+            },
+            "description": "204 without a body."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove every direct permission",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No direct permissions left\", () => {",
+                  "    const names = pm.response.json().data.filter((item) => item.direct).map((item) => item.name);",
+                  "    pm.expect(names).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "permissions"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                }
+              ]
+            },
+            "description": "Puts user 6 back to the seeded state.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"permission_ids\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Scenario: the same permission directly and through a role",
+          "description": "Run the six requests in order. They show why a direct permission and an inherited one are stored separately, and why DELETE touches only the direct one.",
+          "item": [
+            {
+              "name": "1. Give user 6 the operator role",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Exactly the operator role\", () => {",
+                      "    const names = pm.response.json().data.map((item) => item.name);",
+                      "    pm.expect(names).to.eql([\"operator\"]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "PUT, so the scenario starts from a known state whatever user 6 had before.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"role_ids\": [3]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "2. Grant orders.view directly as well",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"orders.view: direct = true, via roles = operator\", () => {",
+                      "    const permission = pm.response.json().data.find((item) => item.name === \"orders.view\");",
+                      "    pm.expect(permission.direct).to.eql(true);",
+                      "    pm.expect(permission.via_roles).to.eql([\"operator\"]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/permissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "permissions"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "The operator role already brings orders.view. Granting it directly is still a change: the answer shows both origins.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"permission_ids\": [1]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "3. Take the direct grant away",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 204 No Content\", () => pm.response.to.have.status(204));",
+                      "pm.test(\"Body is empty\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/permissions/:permission",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "permissions",
+                    ":permission"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    },
+                    {
+                      "key": "permission",
+                      "value": "1",
+                      "description": "orders.view"
+                    }
+                  ]
+                },
+                "description": "204: the direct grant existed and is gone."
+              },
+              "response": []
+            },
+            {
+              "name": "4. The user still has the permission",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"orders.view: direct = false, via roles = operator\", () => {",
+                      "    const permission = pm.response.json().data.find((item) => item.name === \"orders.view\");",
+                      "    pm.expect(permission.direct).to.eql(false);",
+                      "    pm.expect(permission.via_roles).to.eql([\"operator\"]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/permissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "permissions"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "The role still brings it. Only the origin changed."
+              },
+              "response": []
+            },
+            {
+              "name": "5. An inherited permission cannot be taken away here",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 404 Not Found\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Body is the generic not-found message\", () => {",
+                      "    pm.expect(pm.response.json()).to.eql({ message: \"Resource not found.\" });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/permissions/:permission",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "permissions",
+                    ":permission"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    },
+                    {
+                      "key": "permission",
+                      "value": "1",
+                      "description": "orders.view"
+                    }
+                  ]
+                },
+                "description": "404: the route is scoped to the user's direct permissions. An inherited permission has to be removed from the role, or the role from the user. Answering 204 here would tell the client \"done\" while the user keeps the permission."
+              },
+              "response": []
+            },
+            {
+              "name": "6. Clean up: remove the role",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"No roles left\", () => {",
+                      "    const names = pm.response.json().data.map((item) => item.name);",
+                      "    pm.expect(names).to.eql([]);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/roles",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "roles"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "Puts user 6 back to the seeded state.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"role_ids\": []}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Edge cases",
+          "description": "The validation is the same as for roles (see the edge cases in folder 2). These are the cases specific to permissions.",
+          "item": [
+            {
+              "name": "Unknown permission id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at permission_ids.0\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"permission_ids.0\");",
+                      "});",
+                      "pm.test(\"The message says: invalid\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"permission_ids.0\"][0]).to.include(\"invalid\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/permissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "permissions"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "Permission 999 does not exist. Validation rejects the whole request: nothing is assigned.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"permission_ids\": [999]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Wrong field name",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at permission_ids\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"permission_ids\");",
+                      "});",
+                      "pm.test(\"The message says: required\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"permission_ids\"][0]).to.include(\"required\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/permissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "permissions"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "6",
+                      "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                    }
+                  ]
+                },
+                "description": "`role_ids` sent to the permissions endpoint. The field the endpoint needs is missing, so the request is rejected instead of being accepted as a no-op.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"role_ids\": [1]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Unknown user",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 404 Not Found\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Body is the generic not-found message\", () => {",
+                      "    pm.expect(pm.response.json()).to.eql({ message: \"Resource not found.\" });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/users/:user/permissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    ":user",
+                    "permissions"
+                  ],
+                  "variable": [
+                    {
+                      "key": "user",
+                      "value": "999",
+                      "description": "There is no user with this id."
+                    }
+                  ]
+                },
+                "description": "The user is resolved before the body is validated, so this is a 404 and not a 422.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"permission_ids\": [1]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Permissions of a role",
+      "description": "The task asks for roles that have permissions; these endpoints manage them. A change here reaches every user with the role at once, because a user's permissions are computed when they are asked for and not copied to the user.\n\nThe requests run on the operator role and leave it as it was seeded.",
+      "item": [
+        {
+          "name": "List the permissions of a role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"The four permissions of the operator role\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names).to.eql([\"orders.update\", \"orders.view\", \"warehouse.manage\", \"warehouse.view\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/:role/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                ":role",
+                "permissions"
+              ],
+              "variable": [
+                {
+                  "key": "role",
+                  "value": "3",
+                  "description": "operator (seeded with orders.view, orders.update, warehouse.view, warehouse.manage)"
+                }
+              ]
+            },
+            "description": "Sorted by name."
+          },
+          "response": []
+        },
+        {
+          "name": "Add a permission to a role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"The role has orders.delete\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names.filter((name) => name === \"orders.delete\")).to.have.lengthOf(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/:role/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                ":role",
+                "permissions"
+              ],
+              "variable": [
+                {
+                  "key": "role",
+                  "value": "3",
+                  "description": "operator (seeded with orders.view, orders.update, warehouse.view, warehouse.manage)"
+                }
+              ]
+            },
+            "description": "POST keeps the existing permissions and adds orders.delete.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"permission_ids\": [4]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "...and every user with the role has it",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"orders.delete: direct = false, via roles = operator\", () => {",
+                  "    const permission = pm.response.json().data.find((item) => item.name === \"orders.delete\");",
+                  "    pm.expect(permission.direct).to.eql(false);",
+                  "    pm.expect(permission.via_roles).to.eql([\"operator\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "permissions"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "3",
+                  "description": "Iryna Operator: the operator role, plus orders.view granted directly."
+                }
+              ]
+            },
+            "description": "User 3 is an operator. Nothing was written for the user, yet the new permission is there, with the role as its origin."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove one permission from a role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204 No Content\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Body is empty\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/:role/permissions/:permission",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                ":role",
+                "permissions",
+                ":permission"
+              ],
+              "variable": [
+                {
+                  "key": "role",
+                  "value": "3",
+                  "description": "operator (seeded with orders.view, orders.update, warehouse.view, warehouse.manage)"
+                },
+                {
+                  "key": "permission",
+                  "value": "4",
+                  "description": "orders.delete"
+                }
+              ]
+            },
+            "description": "204 without a body."
+          },
+          "response": []
+        },
+        {
+          "name": "Replace the permissions of a role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Exactly the four seeded permissions\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names).to.eql([\"orders.update\", \"orders.view\", \"warehouse.manage\", \"warehouse.view\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/:role/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                ":role",
+                "permissions"
+              ],
+              "variable": [
+                {
+                  "key": "role",
+                  "value": "3",
+                  "description": "operator (seeded with orders.view, orders.update, warehouse.view, warehouse.manage)"
+                }
+              ]
+            },
+            "description": "PUT makes the permissions exactly the given list. The list here is the seeded one, so this request changes nothing and writes nothing to the audit log; change the ids to see it replace.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"permission_ids\": [1, 3, 6, 7]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Edge cases",
+          "description": "They assume the operator role is in its seeded state, which is how the requests above leave it.",
+          "item": [
+            {
+              "name": "Remove a permission the role does not have",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 404 Not Found\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Body is the generic not-found message\", () => {",
+                      "    pm.expect(pm.response.json()).to.eql({ message: \"Resource not found.\" });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/roles/:role/permissions/:permission",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "roles",
+                    ":role",
+                    "permissions",
+                    ":permission"
+                  ],
+                  "variable": [
+                    {
+                      "key": "role",
+                      "value": "3",
+                      "description": "operator (seeded with orders.view, orders.update, warehouse.view, warehouse.manage)"
+                    },
+                    {
+                      "key": "permission",
+                      "value": "4",
+                      "description": "orders.delete"
+                    }
+                  ]
+                },
+                "description": "Scoped like the user routes: orders.delete exists, but the operator role does not have it."
+              },
+              "response": []
+            },
+            {
+              "name": "Unknown role",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 404 Not Found\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Body is the generic not-found message\", () => {",
+                      "    pm.expect(pm.response.json()).to.eql({ message: \"Resource not found.\" });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/roles/:role/permissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "roles",
+                    ":role",
+                    "permissions"
+                  ],
+                  "variable": [
+                    {
+                      "key": "role",
+                      "value": "999",
+                      "description": "There is no role with this id."
+                    }
+                  ]
+                },
+                "description": "The same generic 404 as for an unknown user."
+              },
+              "response": []
+            },
+            {
+              "name": "Unknown permission id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 422 Unprocessable Content\", () => pm.response.to.have.status(422));",
+                      "pm.test(\"The error points at permission_ids.1\", () => {",
+                      "    pm.expect(pm.response.json().errors).to.have.property(\"permission_ids.1\");",
+                      "});",
+                      "pm.test(\"The message says: invalid\", () => {",
+                      "    pm.expect(pm.response.json().errors[\"permission_ids.1\"][0]).to.include(\"invalid\");",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/roles/:role/permissions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "roles",
+                    ":role",
+                    "permissions"
+                  ],
+                  "variable": [
+                    {
+                      "key": "role",
+                      "value": "3",
+                      "description": "operator (seeded with orders.view, orders.update, warehouse.view, warehouse.manage)"
+                    }
+                  ]
+                },
+                "description": "The same validation as for a user. Validation rejects the whole request: nothing is assigned.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"permission_ids\": [4, 999]}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. What reaches the audit log",
+      "description": "Bonus part of the task: a listener writes every assignment change to the `access_logs` table. Run the eight requests in order. They count the log entries before and after each change.\n\nThe count is kept in the collection variable `logTotal`, which the requests set themselves.",
+      "item": [
+        {
+          "name": "1. Start from a known state",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No roles\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "roles"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                }
+              ]
+            },
+            "description": "User 6 without roles, whatever was there before.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role_ids\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2. Remember how long the log is",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"logTotal\", pm.response.json().meta.total);",
+                  "pm.test(\"The total is remembered\", () => {",
+                  "    pm.expect(Number(pm.collectionVariables.get(\"logTotal\"))).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/access-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "access-logs"
+              ]
+            },
+            "description": "`meta.total` is stored in the collection variable `logTotal`."
+          },
+          "response": []
+        },
+        {
+          "name": "3. Assign the manager role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Exactly the manager role\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names).to.eql([\"manager\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "roles"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                }
+              ]
+            },
+            "description": "A real change.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role_ids\": [2]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4. Assign it again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Still exactly the manager role\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names).to.eql([\"manager\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "roles"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                }
+              ]
+            },
+            "description": "Nothing changes, so nothing may be logged.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role_ids\": [2]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5. One new entry for the two requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"The log grew by one entry, not two\", () => {",
+                  "    const before = Number(pm.collectionVariables.get(\"logTotal\"));",
+                  "    pm.expect(pm.response.json().meta.total).to.eql(before + 1);",
+                  "});",
+                  "pm.collectionVariables.set(\"logTotal\", pm.response.json().meta.total);",
+                  "pm.test(\"The newest entry: user 6 was granted the manager role\", () => {",
+                  "    const entry = pm.response.json().data[0];",
+                  "    pm.expect(entry.action).to.eql(\"granted\");",
+                  "    pm.expect(entry.subject).to.eql({ type: \"user\", id: 6, name: \"Maksym Newcomer\" });",
+                  "    pm.expect(entry.target).to.eql({ type: \"role\", id: 2, name: \"manager\" });",
+                  "    pm.expect(entry.actor).to.eql(null);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/access-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "access-logs"
+              ]
+            },
+            "description": "The first POST was logged, the repeated one was not. `actor` is null because the demo has no authentication: with a login it would be the user who made the change."
+          },
+          "response": []
+        },
+        {
+          "name": "6. Replace manager with operator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Exactly the operator role\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names).to.eql([\"operator\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "roles"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                }
+              ]
+            },
+            "description": "One request, two changes: manager is revoked and operator is granted.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role_ids\": [3]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7. PUT logged only the difference",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"The log grew by two entries\", () => {",
+                  "    const before = Number(pm.collectionVariables.get(\"logTotal\"));",
+                  "    pm.expect(pm.response.json().meta.total).to.eql(before + 2);",
+                  "});",
+                  "pm.collectionVariables.set(\"logTotal\", pm.response.json().meta.total);",
+                  "pm.test(\"One says revoked manager, the other granted operator\", () => {",
+                  "    const newest = pm.response.json().data.slice(0, 2).map((entry) => `${entry.action} ${entry.target.name}`);",
+                  "    pm.expect(newest).to.have.members([\"revoked manager\", \"granted operator\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/access-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "access-logs"
+              ]
+            },
+            "description": "Two new entries, one per change."
+          },
+          "response": []
+        },
+        {
+          "name": "8. Clean up: remove the role",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No roles left\", () => {",
+                  "    const names = pm.response.json().data.map((item) => item.name);",
+                  "    pm.expect(names).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:user/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":user",
+                "roles"
+              ],
+              "variable": [
+                {
+                  "key": "user",
+                  "value": "6",
+                  "description": "Maksym Newcomer: seeded with no roles and no permissions. Every request that changes a user works on this one."
+                }
+              ]
+            },
+            "description": "Puts user 6 back to the seeded state. This change is logged as well: the audit log only grows.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role_ids\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string",
+      "description": "Where the API listens. No trailing slash."
+    },
+    {
+      "key": "logTotal",
+      "value": "",
+      "type": "string",
+      "description": "Set by the requests in folder 5. Nothing to fill in."
+    }
+  ]
+}

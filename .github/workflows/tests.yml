@@ -1,0 +1,92 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    name: Code style, static analysis, tests (SQLite)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite
+          coverage: none
+
+      - run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Code style (Pint)
+        run: composer lint
+
+      - name: Static analysis (Larastan, level 8)
+        run: composer analyse
+
+      - name: Tests on SQLite
+        run: php artisan test
+
+  mysql:
+    name: Tests (MySQL 8.4)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: testing
+          MYSQL_ROOT_PASSWORD: secret
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_mysql
+          coverage: none
+
+      - run: composer install --no-interaction --no-progress --prefer-dist
+
+      # Real environment variables take precedence over the SQLite defaults in phpunit.xml.
+      - name: Tests on MySQL
+        run: php artisan test
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: testing
+          DB_USERNAME: root
+          DB_PASSWORD: secret
+
+      # The Postman collection has a request for every route and tests on each
+      # of them. Running it here is the end-to-end check: real HTTP, MySQL, the
+      # demo data from the seeder.
+      - name: Postman collection against a running server
+        run: |
+          php artisan migrate:fresh --seed --force
+          php artisan serve --port=8000 > serve.log 2>&1 &
+          timeout 30 sh -c 'until curl -fs http://127.0.0.1:8000/up > /dev/null; do sleep 1; done'
+          npx --yes newman@6.2.3 run postman/roles-and-permissions.postman_collection.json
+        env:
+          # npx downloads newman and everything it depends on. None of it needs
+          # an install script, so none is allowed to run one on the runner.
+          NPM_CONFIG_IGNORE_SCRIPTS: 'true'
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: testing
+          DB_USERNAME: root
+          DB_PASSWORD: secret
+
+      - name: Server log
+        if: failure()
+        run: cat serve.log

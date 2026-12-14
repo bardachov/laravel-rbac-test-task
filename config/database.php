@@ -38,10 +38,14 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
+            // SQLite has no row locks, so SELECT ... FOR UPDATE does nothing there.
+            // IMMEDIATE takes the write lock when a transaction begins, and the
+            // busy timeout makes the next writer wait for it instead of failing
+            // with "database is locked". Laravel applies the mode on PHP 8.4+.
+            'busy_timeout' => 5000,
             'journal_mode' => null,
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [
