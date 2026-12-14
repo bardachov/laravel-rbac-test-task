@@ -123,6 +123,18 @@ class AccessLogTest extends TestCase
             && $event->actor->is($actor));
     }
 
+    public function test_an_id_passed_twice_is_revoked_and_logged_once(): void
+    {
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+        $user->roles()->attach($role);
+
+        $removed = app(AccessManager::class)->revoke($user->roles(), [$role->id, $role->id]);
+
+        $this->assertSame([$role->id], $removed);
+        $this->assertDatabaseCount('access_logs', 1);
+    }
+
     public function test_the_acting_user_is_recorded_when_known(): void
     {
         $actor = User::factory()->create();

@@ -52,8 +52,9 @@ final class AccessManager
     {
         return $this->change($relation, $actor, function () use ($relation, $ids): array {
             // detach() only returns a row count, so work out which of the ids
-            // are really assigned before removing them.
-            $assigned = array_values(array_intersect($ids, $relation->allRelatedIds()->all()));
+            // are really assigned before removing them. An id that was passed
+            // twice is removed, reported and logged once.
+            $assigned = array_values(array_intersect(array_unique($ids), $relation->allRelatedIds()->all()));
 
             $relation->detach($assigned);
 
