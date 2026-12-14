@@ -1,0 +1,855 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="er-rbac" name="ER-схема">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b style=&quot;font-size: 24px;&quot;&gt;ER-схема бази даних: ролі та дозволи&lt;/b&gt;&lt;div style=&quot;font-size: 6px;&quot;&gt;&lt;br&gt;&lt;/div&gt;Що зберігається, як таблиці пов'язані між собою і чому саме так. Джерело правди — міграції &lt;b&gt;database/migrations/2026_12_13_000001_create_access_control_tables.php&lt;/b&gt; і &lt;b&gt;…_000002_create_access_logs_table.php&lt;/b&gt; та моделі в &lt;b&gt;app/Models&lt;/b&gt;.&lt;br&gt;Пояснення пронумеровані: читай від 1 до 13." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=13;spacing=4;strokeColor=none;fillColor=none;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="30" width="880" height="140" />
+        </mxCell>
+        <mxCell id="legend" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;Позначення&lt;/b&gt;&lt;br&gt;&lt;b&gt;PK&lt;/b&gt; — первинний ключ (назву підкреслено) · &lt;b&gt;FK&lt;/b&gt; — зовнішній ключ · &lt;b&gt;UK&lt;/b&gt; — унікальний індекс · &lt;b&gt;IDX&lt;/b&gt; — звичайний індекс · &lt;b&gt;AI&lt;/b&gt; — автоінкремент · &lt;b&gt;NULL&lt;/b&gt; — колонка може бути порожньою&lt;br&gt;&lt;b&gt;Суцільна лінія&lt;/b&gt; — справжній зовнішній ключ. Дві риски на кінці: «рівно один рядок»; кружечок із рискою: «нуль або один»; кружечок із «лапкою»: «нуль або багато». Напис на лінії — що база робить із залежними рядками, коли видаляють батьківський (ON DELETE).&lt;br&gt;&lt;b&gt;Пунктир зі стрілкою&lt;/b&gt; — поліморфне посилання: зв'язок існує лише в коді, зовнішнього ключа в базі немає.&lt;br&gt;&lt;span style=&quot;background-color: #dae8fc; border: 1px solid #6c8ebf;&quot;&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;/span&gt; таблиця з власною моделлю &amp;nbsp; &lt;span style=&quot;background-color: #d5e8d4; border: 1px solid #82b366;&quot;&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;/span&gt; pivot-таблиця &amp;nbsp; &lt;span style=&quot;background-color: #ffe6cc; border: 1px solid #d79b00;&quot;&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;/span&gt; журнал &amp;nbsp; &lt;span style=&quot;background-color: #fff2cc; border: 1px solid #d6b656;&quot;&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;/span&gt; пояснення&lt;br&gt;Типи колонок наведено для MySQL (Docker, CI). Локальний SQLite зберігає те саме простішими типами." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1380" y="30" width="850" height="165" />
+        </mxCell>
+        <mxCell id="users" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;users&lt;/b&gt;&lt;div style=&quot;font-size: 11px; font-weight: normal;&quot;&gt;модель App\Models\User&lt;/div&gt;" style="shape=table;startSize=46;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=1;columnLines=0;fontStyle=0;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="560" width="340" height="254" />
+        </mxCell>
+        <mxCell id="users_r0" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="users">
+          <mxGeometry as="geometry" y="46" width="340" height="26" />
+        </mxCell>
+        <mxCell id="users_r0_key" value="PK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="users_r0">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r0_name" value="id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=5;" vertex="1" parent="users_r0">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r0_type" value="BIGINT UNSIGNED, AI" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="users_r0">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r1" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="users">
+          <mxGeometry as="geometry" y="72" width="340" height="26" />
+        </mxCell>
+        <mxCell id="users_r1_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="users_r1">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r1_name" value="name" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="users_r1">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r1_type" value="VARCHAR(255)" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="users_r1">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r2" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="users">
+          <mxGeometry as="geometry" y="98" width="340" height="26" />
+        </mxCell>
+        <mxCell id="users_r2_key" value="UK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="users_r2">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r2_name" value="email" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="users_r2">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r2_type" value="VARCHAR(255)" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="users_r2">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r3" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="users">
+          <mxGeometry as="geometry" y="124" width="340" height="26" />
+        </mxCell>
+        <mxCell id="users_r3_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="users_r3">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r3_name" value="email_verified_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="users_r3">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r3_type" value="TIMESTAMP, NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="users_r3">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r4" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="users">
+          <mxGeometry as="geometry" y="150" width="340" height="26" />
+        </mxCell>
+        <mxCell id="users_r4_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="users_r4">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r4_name" value="password" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="users_r4">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r4_type" value="VARCHAR(255) · хеш" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="users_r4">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r5" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="users">
+          <mxGeometry as="geometry" y="176" width="340" height="26" />
+        </mxCell>
+        <mxCell id="users_r5_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="users_r5">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r5_name" value="remember_token" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="users_r5">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r5_type" value="VARCHAR(100), NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="users_r5">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r6" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="users">
+          <mxGeometry as="geometry" y="202" width="340" height="26" />
+        </mxCell>
+        <mxCell id="users_r6_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="users_r6">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r6_name" value="created_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="users_r6">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r6_type" value="TIMESTAMP, NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="users_r6">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r7" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="users">
+          <mxGeometry as="geometry" y="228" width="340" height="26" />
+        </mxCell>
+        <mxCell id="users_r7_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="users_r7">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r7_name" value="updated_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="users_r7">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="users_r7_type" value="TIMESTAMP, NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="users_r7">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;roles&lt;/b&gt;&lt;div style=&quot;font-size: 11px; font-weight: normal;&quot;&gt;модель App\Models\Role&lt;/div&gt;" style="shape=table;startSize=46;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=1;columnLines=0;fontStyle=0;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="970" y="560" width="340" height="176" />
+        </mxCell>
+        <mxCell id="roles_r0" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="roles">
+          <mxGeometry as="geometry" y="46" width="340" height="26" />
+        </mxCell>
+        <mxCell id="roles_r0_key" value="PK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="roles_r0">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r0_name" value="id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=5;" vertex="1" parent="roles_r0">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r0_type" value="BIGINT UNSIGNED, AI" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="roles_r0">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r1" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="roles">
+          <mxGeometry as="geometry" y="72" width="340" height="26" />
+        </mxCell>
+        <mxCell id="roles_r1_key" value="UK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="roles_r1">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r1_name" value="name" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="roles_r1">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r1_type" value="VARCHAR(255)" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="roles_r1">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r2" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="roles">
+          <mxGeometry as="geometry" y="98" width="340" height="26" />
+        </mxCell>
+        <mxCell id="roles_r2_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="roles_r2">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r2_name" value="description" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="roles_r2">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r2_type" value="VARCHAR(255), NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="roles_r2">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r3" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="roles">
+          <mxGeometry as="geometry" y="124" width="340" height="26" />
+        </mxCell>
+        <mxCell id="roles_r3_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="roles_r3">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r3_name" value="created_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="roles_r3">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r3_type" value="TIMESTAMP, NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="roles_r3">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r4" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="roles">
+          <mxGeometry as="geometry" y="150" width="340" height="26" />
+        </mxCell>
+        <mxCell id="roles_r4_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="roles_r4">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r4_name" value="updated_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="roles_r4">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="roles_r4_type" value="TIMESTAMP, NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="roles_r4">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;permissions&lt;/b&gt;&lt;div style=&quot;font-size: 11px; font-weight: normal;&quot;&gt;модель App\Models\Permission&lt;/div&gt;" style="shape=table;startSize=46;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=1;columnLines=0;fontStyle=0;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;swimlaneFillColor=#ffffff;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1880" y="560" width="340" height="176" />
+        </mxCell>
+        <mxCell id="permissions_r0" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="permissions">
+          <mxGeometry as="geometry" y="46" width="340" height="26" />
+        </mxCell>
+        <mxCell id="permissions_r0_key" value="PK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="permissions_r0">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r0_name" value="id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=5;" vertex="1" parent="permissions_r0">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r0_type" value="BIGINT UNSIGNED, AI" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="permissions_r0">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r1" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="permissions">
+          <mxGeometry as="geometry" y="72" width="340" height="26" />
+        </mxCell>
+        <mxCell id="permissions_r1_key" value="UK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="permissions_r1">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r1_name" value="name" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="permissions_r1">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r1_type" value="VARCHAR(255)" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="permissions_r1">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r2" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="permissions">
+          <mxGeometry as="geometry" y="98" width="340" height="26" />
+        </mxCell>
+        <mxCell id="permissions_r2_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="permissions_r2">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r2_name" value="description" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="permissions_r2">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r2_type" value="VARCHAR(255), NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="permissions_r2">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r3" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="permissions">
+          <mxGeometry as="geometry" y="124" width="340" height="26" />
+        </mxCell>
+        <mxCell id="permissions_r3_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="permissions_r3">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r3_name" value="created_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="permissions_r3">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r3_type" value="TIMESTAMP, NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="permissions_r3">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r4" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="permissions">
+          <mxGeometry as="geometry" y="150" width="340" height="26" />
+        </mxCell>
+        <mxCell id="permissions_r4_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="permissions_r4">
+          <mxGeometry as="geometry" width="40" height="26">
+            <mxRectangle width="40" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r4_name" value="updated_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="permissions_r4">
+          <mxGeometry as="geometry" x="40" width="130" height="26">
+            <mxRectangle width="130" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permissions_r4_type" value="TIMESTAMP, NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="permissions_r4">
+          <mxGeometry as="geometry" x="170" width="170" height="26">
+            <mxRectangle width="170" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="role_user_group" value="" style="group;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="520" y="560" width="340" height="190" />
+        </mxCell>
+        <mxCell id="role_user" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;role_user&lt;/b&gt;&lt;div style=&quot;font-size: 11px; font-weight: normal;&quot;&gt;pivot · User::roles() ↔ Role::users()&lt;/div&gt;" style="shape=table;startSize=46;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=1;columnLines=0;fontStyle=0;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;swimlaneFillColor=#ffffff;fontColor=#000000;" vertex="1" parent="role_user_group">
+          <mxGeometry as="geometry" width="340" height="150" />
+        </mxCell>
+        <mxCell id="role_user_r0" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="role_user">
+          <mxGeometry as="geometry" y="46" width="340" height="26" />
+        </mxCell>
+        <mxCell id="role_user_r0_key" value="PK, FK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="role_user_r0">
+          <mxGeometry as="geometry" width="84" height="26">
+            <mxRectangle width="84" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="role_user_r0_name" value="user_id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=5;" vertex="1" parent="role_user_r0">
+          <mxGeometry as="geometry" x="84" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="role_user_r0_type" value="BIGINT UNSIGNED" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="role_user_r0">
+          <mxGeometry as="geometry" x="200" width="140" height="26">
+            <mxRectangle width="140" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="role_user_r1" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="role_user">
+          <mxGeometry as="geometry" y="72" width="340" height="26" />
+        </mxCell>
+        <mxCell id="role_user_r1_key" value="PK, FK, IDX" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="role_user_r1">
+          <mxGeometry as="geometry" width="84" height="26">
+            <mxRectangle width="84" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="role_user_r1_name" value="role_id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=5;" vertex="1" parent="role_user_r1">
+          <mxGeometry as="geometry" x="84" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="role_user_r1_type" value="BIGINT UNSIGNED" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="role_user_r1">
+          <mxGeometry as="geometry" x="200" width="140" height="26">
+            <mxRectangle width="140" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="role_user_r2" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="role_user">
+          <mxGeometry as="geometry" y="98" width="340" height="26" />
+        </mxCell>
+        <mxCell id="role_user_r2_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="role_user_r2">
+          <mxGeometry as="geometry" width="84" height="26">
+            <mxRectangle width="84" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="role_user_r2_name" value="created_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="role_user_r2">
+          <mxGeometry as="geometry" x="84" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="role_user_r2_type" value="TIMESTAMP, NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="role_user_r2">
+          <mxGeometry as="geometry" x="200" width="140" height="26">
+            <mxRectangle width="140" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="role_user_r3" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="role_user">
+          <mxGeometry as="geometry" y="124" width="340" height="26" />
+        </mxCell>
+        <mxCell id="role_user_r3_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="role_user_r3">
+          <mxGeometry as="geometry" width="84" height="26">
+            <mxRectangle width="84" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="role_user_r3_name" value="updated_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="role_user_r3">
+          <mxGeometry as="geometry" x="84" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="role_user_r3_type" value="TIMESTAMP, NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="role_user_r3">
+          <mxGeometry as="geometry" x="200" width="140" height="26">
+            <mxRectangle width="140" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="role_user_box" value="PRIMARY KEY (user_id, role_id)&lt;br&gt;INDEX (role_id)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;fontColor=#333333;dashed=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="role_user_group">
+          <mxGeometry as="geometry" y="150" width="340" height="40" />
+        </mxCell>
+        <mxCell id="permission_role_group" value="" style="group;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1420" y="560" width="340" height="190" />
+        </mxCell>
+        <mxCell id="permission_role" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;permission_role&lt;/b&gt;&lt;div style=&quot;font-size: 11px; font-weight: normal;&quot;&gt;pivot · Role::permissions() ↔ Permission::roles()&lt;/div&gt;" style="shape=table;startSize=46;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=1;columnLines=0;fontStyle=0;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;swimlaneFillColor=#ffffff;fontColor=#000000;" vertex="1" parent="permission_role_group">
+          <mxGeometry as="geometry" width="340" height="150" />
+        </mxCell>
+        <mxCell id="permission_role_r0" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="permission_role">
+          <mxGeometry as="geometry" y="46" width="340" height="26" />
+        </mxCell>
+        <mxCell id="permission_role_r0_key" value="PK, FK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="permission_role_r0">
+          <mxGeometry as="geometry" width="84" height="26">
+            <mxRectangle width="84" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_role_r0_name" value="role_id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=5;" vertex="1" parent="permission_role_r0">
+          <mxGeometry as="geometry" x="84" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_role_r0_type" value="BIGINT UNSIGNED" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="permission_role_r0">
+          <mxGeometry as="geometry" x="200" width="140" height="26">
+            <mxRectangle width="140" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_role_r1" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="permission_role">
+          <mxGeometry as="geometry" y="72" width="340" height="26" />
+        </mxCell>
+        <mxCell id="permission_role_r1_key" value="PK, FK, IDX" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="permission_role_r1">
+          <mxGeometry as="geometry" width="84" height="26">
+            <mxRectangle width="84" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_role_r1_name" value="permission_id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=5;" vertex="1" parent="permission_role_r1">
+          <mxGeometry as="geometry" x="84" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_role_r1_type" value="BIGINT UNSIGNED" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="permission_role_r1">
+          <mxGeometry as="geometry" x="200" width="140" height="26">
+            <mxRectangle width="140" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_role_r2" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="permission_role">
+          <mxGeometry as="geometry" y="98" width="340" height="26" />
+        </mxCell>
+        <mxCell id="permission_role_r2_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="permission_role_r2">
+          <mxGeometry as="geometry" width="84" height="26">
+            <mxRectangle width="84" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_role_r2_name" value="created_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="permission_role_r2">
+          <mxGeometry as="geometry" x="84" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_role_r2_type" value="TIMESTAMP, NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="permission_role_r2">
+          <mxGeometry as="geometry" x="200" width="140" height="26">
+            <mxRectangle width="140" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_role_r3" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="permission_role">
+          <mxGeometry as="geometry" y="124" width="340" height="26" />
+        </mxCell>
+        <mxCell id="permission_role_r3_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="permission_role_r3">
+          <mxGeometry as="geometry" width="84" height="26">
+            <mxRectangle width="84" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_role_r3_name" value="updated_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="permission_role_r3">
+          <mxGeometry as="geometry" x="84" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_role_r3_type" value="TIMESTAMP, NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="permission_role_r3">
+          <mxGeometry as="geometry" x="200" width="140" height="26">
+            <mxRectangle width="140" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_role_box" value="PRIMARY KEY (role_id, permission_id)&lt;br&gt;INDEX (permission_id)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;fontColor=#333333;dashed=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="permission_role_group">
+          <mxGeometry as="geometry" y="150" width="340" height="40" />
+        </mxCell>
+        <mxCell id="permission_user_group" value="" style="group;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="970" y="200" width="340" height="190" />
+        </mxCell>
+        <mxCell id="permission_user" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;permission_user&lt;/b&gt;&lt;div style=&quot;font-size: 11px; font-weight: normal;&quot;&gt;pivot · User::permissions() ↔ Permission::users()&lt;/div&gt;" style="shape=table;startSize=46;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=1;columnLines=0;fontStyle=0;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;swimlaneFillColor=#ffffff;fontColor=#000000;" vertex="1" parent="permission_user_group">
+          <mxGeometry as="geometry" width="340" height="150" />
+        </mxCell>
+        <mxCell id="permission_user_r0" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="permission_user">
+          <mxGeometry as="geometry" y="46" width="340" height="26" />
+        </mxCell>
+        <mxCell id="permission_user_r0_key" value="PK, FK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="permission_user_r0">
+          <mxGeometry as="geometry" width="84" height="26">
+            <mxRectangle width="84" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_user_r0_name" value="user_id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=5;" vertex="1" parent="permission_user_r0">
+          <mxGeometry as="geometry" x="84" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_user_r0_type" value="BIGINT UNSIGNED" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="permission_user_r0">
+          <mxGeometry as="geometry" x="200" width="140" height="26">
+            <mxRectangle width="140" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_user_r1" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="permission_user">
+          <mxGeometry as="geometry" y="72" width="340" height="26" />
+        </mxCell>
+        <mxCell id="permission_user_r1_key" value="PK, FK, IDX" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="permission_user_r1">
+          <mxGeometry as="geometry" width="84" height="26">
+            <mxRectangle width="84" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_user_r1_name" value="permission_id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=5;" vertex="1" parent="permission_user_r1">
+          <mxGeometry as="geometry" x="84" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_user_r1_type" value="BIGINT UNSIGNED" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="permission_user_r1">
+          <mxGeometry as="geometry" x="200" width="140" height="26">
+            <mxRectangle width="140" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_user_r2" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="permission_user">
+          <mxGeometry as="geometry" y="98" width="340" height="26" />
+        </mxCell>
+        <mxCell id="permission_user_r2_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="permission_user_r2">
+          <mxGeometry as="geometry" width="84" height="26">
+            <mxRectangle width="84" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_user_r2_name" value="created_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="permission_user_r2">
+          <mxGeometry as="geometry" x="84" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_user_r2_type" value="TIMESTAMP, NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="permission_user_r2">
+          <mxGeometry as="geometry" x="200" width="140" height="26">
+            <mxRectangle width="140" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_user_r3" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="permission_user">
+          <mxGeometry as="geometry" y="124" width="340" height="26" />
+        </mxCell>
+        <mxCell id="permission_user_r3_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="permission_user_r3">
+          <mxGeometry as="geometry" width="84" height="26">
+            <mxRectangle width="84" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_user_r3_name" value="updated_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="permission_user_r3">
+          <mxGeometry as="geometry" x="84" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_user_r3_type" value="TIMESTAMP, NULL" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="permission_user_r3">
+          <mxGeometry as="geometry" x="200" width="140" height="26">
+            <mxRectangle width="140" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="permission_user_box" value="PRIMARY KEY (user_id, permission_id)&lt;br&gt;INDEX (permission_id)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;fontColor=#333333;dashed=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="permission_user_group">
+          <mxGeometry as="geometry" y="150" width="340" height="40" />
+        </mxCell>
+        <mxCell id="access_logs_group" value="" style="group;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="910" y="990" width="460" height="294" />
+        </mxCell>
+        <mxCell id="access_logs" value="&lt;b style=&quot;font-size: 14px;&quot;&gt;access_logs&lt;/b&gt;&lt;div style=&quot;font-size: 11px; font-weight: normal;&quot;&gt;модель App\Models\AccessLog&lt;/div&gt;" style="shape=table;startSize=46;container=1;collapsible=0;childLayout=tableLayout;fixedRows=1;rowLines=1;columnLines=0;fontStyle=0;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#ffe6cc;strokeColor=#d79b00;swimlaneFillColor=#ffffff;fontColor=#000000;" vertex="1" parent="access_logs_group">
+          <mxGeometry as="geometry" width="460" height="254" />
+        </mxCell>
+        <mxCell id="access_logs_r0" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="access_logs">
+          <mxGeometry as="geometry" y="46" width="460" height="26" />
+        </mxCell>
+        <mxCell id="access_logs_r0_key" value="PK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="access_logs_r0">
+          <mxGeometry as="geometry" width="44" height="26">
+            <mxRectangle width="44" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r0_name" value="id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=5;" vertex="1" parent="access_logs_r0">
+          <mxGeometry as="geometry" x="44" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r0_type" value="BIGINT UNSIGNED, AI" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="access_logs_r0">
+          <mxGeometry as="geometry" x="160" width="300" height="26">
+            <mxRectangle width="300" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r1" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="access_logs">
+          <mxGeometry as="geometry" y="72" width="460" height="26" />
+        </mxCell>
+        <mxCell id="access_logs_r1_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="access_logs_r1">
+          <mxGeometry as="geometry" width="44" height="26">
+            <mxRectangle width="44" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r1_name" value="action" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="access_logs_r1">
+          <mxGeometry as="geometry" x="44" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r1_type" value="VARCHAR(16) · granted | revoked" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="access_logs_r1">
+          <mxGeometry as="geometry" x="160" width="300" height="26">
+            <mxRectangle width="300" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r2" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="access_logs">
+          <mxGeometry as="geometry" y="98" width="460" height="26" />
+        </mxCell>
+        <mxCell id="access_logs_r2_key" value="IDX" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="access_logs_r2">
+          <mxGeometry as="geometry" width="44" height="26">
+            <mxRectangle width="44" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r2_name" value="subject_type" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="access_logs_r2">
+          <mxGeometry as="geometry" x="44" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r2_type" value="VARCHAR(255) · user | role" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="access_logs_r2">
+          <mxGeometry as="geometry" x="160" width="300" height="26">
+            <mxRectangle width="300" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r3" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="access_logs">
+          <mxGeometry as="geometry" y="124" width="460" height="26" />
+        </mxCell>
+        <mxCell id="access_logs_r3_key" value="IDX" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="access_logs_r3">
+          <mxGeometry as="geometry" width="44" height="26">
+            <mxRectangle width="44" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r3_name" value="subject_id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="access_logs_r3">
+          <mxGeometry as="geometry" x="44" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r3_type" value="BIGINT UNSIGNED · без FK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="access_logs_r3">
+          <mxGeometry as="geometry" x="160" width="300" height="26">
+            <mxRectangle width="300" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r4" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="access_logs">
+          <mxGeometry as="geometry" y="150" width="460" height="26" />
+        </mxCell>
+        <mxCell id="access_logs_r4_key" value="IDX" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="access_logs_r4">
+          <mxGeometry as="geometry" width="44" height="26">
+            <mxRectangle width="44" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r4_name" value="target_type" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="access_logs_r4">
+          <mxGeometry as="geometry" x="44" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r4_type" value="VARCHAR(255) · role | permission" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="access_logs_r4">
+          <mxGeometry as="geometry" x="160" width="300" height="26">
+            <mxRectangle width="300" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r5" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="access_logs">
+          <mxGeometry as="geometry" y="176" width="460" height="26" />
+        </mxCell>
+        <mxCell id="access_logs_r5_key" value="IDX" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="access_logs_r5">
+          <mxGeometry as="geometry" width="44" height="26">
+            <mxRectangle width="44" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r5_name" value="target_id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="access_logs_r5">
+          <mxGeometry as="geometry" x="44" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r5_type" value="BIGINT UNSIGNED · без FK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="access_logs_r5">
+          <mxGeometry as="geometry" x="160" width="300" height="26">
+            <mxRectangle width="300" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r6" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="access_logs">
+          <mxGeometry as="geometry" y="202" width="460" height="26" />
+        </mxCell>
+        <mxCell id="access_logs_r6_key" value="FK" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="access_logs_r6">
+          <mxGeometry as="geometry" width="44" height="26">
+            <mxRectangle width="44" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r6_name" value="actor_id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="access_logs_r6">
+          <mxGeometry as="geometry" x="44" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r6_type" value="BIGINT UNSIGNED, NULL → users.id" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="access_logs_r6">
+          <mxGeometry as="geometry" x="160" width="300" height="26">
+            <mxRectangle width="300" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r7" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=0;html=1;strokeColor=inherit;" vertex="1" parent="access_logs">
+          <mxGeometry as="geometry" y="228" width="460" height="26" />
+        </mxCell>
+        <mxCell id="access_logs_r7_key" value="" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;fontStyle=1;fontSize=10;align=center;fontColor=#333333;" vertex="1" parent="access_logs_r7">
+          <mxGeometry as="geometry" width="44" height="26">
+            <mxRectangle width="44" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r7_name" value="created_at" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=12;fontStyle=0;" vertex="1" parent="access_logs_r7">
+          <mxGeometry as="geometry" x="44" width="116" height="26">
+            <mxRectangle width="116" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_r7_type" value="TIMESTAMP · DEFAULT CURRENT_TIMESTAMP" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;overflow=hidden;html=1;whiteSpace=wrap;strokeColor=inherit;align=left;spacingLeft=6;fontSize=11;fontColor=#555555;" vertex="1" parent="access_logs_r7">
+          <mxGeometry as="geometry" x="160" width="300" height="26">
+            <mxRectangle width="300" height="26" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="access_logs_box" value="INDEX (subject_type, subject_id)&lt;br&gt;INDEX (target_type, target_id)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=11;fontColor=#333333;dashed=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="access_logs_group">
+          <mxGeometry as="geometry" y="254" width="460" height="40" />
+        </mxCell>
+        <mxCell id="fk_role_user_user" value="CASCADE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;startSize=10;endSize=10;strokeWidth=1.5;strokeColor=#333333;fontSize=10;fontStyle=1;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="users_r0" target="role_user_r0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk_role_user_role" value="CASCADE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;startSize=10;endSize=10;strokeWidth=1.5;strokeColor=#333333;fontSize=10;fontStyle=1;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="roles_r0" target="role_user_r1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="915" y="619" />
+              <mxPoint x="915" y="645" />
+            </Array>
+            <mxPoint x="0" y="-28" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk_permission_role_role" value="CASCADE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;startSize=10;endSize=10;strokeWidth=1.5;strokeColor=#333333;fontSize=10;fontStyle=1;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="roles_r0" target="permission_role_r0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk_permission_role_permission" value="CASCADE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;startSize=10;endSize=10;strokeWidth=1.5;strokeColor=#333333;fontSize=10;fontStyle=1;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="permissions_r0" target="permission_role_r1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1820" y="619" />
+              <mxPoint x="1820" y="645" />
+            </Array>
+            <mxPoint x="0" y="-28" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk_permission_user_user" value="CASCADE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;startSize=10;endSize=10;strokeWidth=1.5;strokeColor=#333333;fontSize=10;fontStyle=1;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="permission_user_r0">
+          <mxGeometry relative="1" as="geometry" x="0.3">
+            <Array as="points">
+              <mxPoint x="230" y="259" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk_permission_user_permission" value="CASCADE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToMany;endFill=0;startSize=10;endSize=10;strokeWidth=1.5;strokeColor=#333333;fontSize=10;fontStyle=1;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="permissions" target="permission_user_r1">
+          <mxGeometry relative="1" as="geometry" x="0.3">
+            <Array as="points">
+              <mxPoint x="2050" y="285" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="fk_access_logs_actor" value="SET NULL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERzeroToMany;endFill=0;startSize=10;endSize=10;strokeWidth=1.5;strokeColor=#333333;fontSize=10;fontStyle=1;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="users" target="access_logs_r6">
+          <mxGeometry relative="1" as="geometry" x="0.3">
+            <Array as="points">
+              <mxPoint x="145" y="1205" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="morph_subject_user" value="subject = user · без FK" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;dashed=1;dashPattern=6 4;startArrow=none;startFill=0;endArrow=open;endFill=0;endSize=10;strokeWidth=1.5;strokeColor=#d79b00;fontSize=10;fontStyle=1;fontColor=#996600;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="access_logs_r3" target="users">
+          <mxGeometry relative="1" as="geometry" x="-0.45">
+            <Array as="points">
+              <mxPoint x="315" y="1127" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="morph_role" value="subject або target = role&lt;br&gt;без FK" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;dashed=1;dashPattern=6 4;startArrow=none;startFill=0;endArrow=open;endFill=0;endSize=10;strokeWidth=1.5;strokeColor=#d79b00;fontSize=10;fontStyle=1;fontColor=#996600;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="access_logs" target="roles">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="morph_target_permission" value="target = permission · без FK" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;jettySize=auto;orthogonalLoop=1;dashed=1;dashPattern=6 4;startArrow=none;startFill=0;endArrow=open;endFill=0;endSize=10;strokeWidth=1.5;strokeColor=#d79b00;fontSize=10;fontStyle=1;fontColor=#996600;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="access_logs_r5" target="permissions">
+          <mxGeometry relative="1" as="geometry" x="-0.45">
+            <Array as="points">
+              <mxPoint x="2050" y="1179" />
+            </Array>
+            <mxPoint x="0" y="-10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note_01" value="&lt;b&gt;1. Два шляхи від користувача до дозволу&lt;/b&gt;&lt;br&gt;&lt;b&gt;Напряму:&lt;/b&gt; users → permission_user → permissions (дуга зверху).&lt;br&gt;&lt;b&gt;Через роль:&lt;/b&gt; users → role_user → roles → permission_role → permissions (основний ряд).&lt;br&gt;Ефективні дозволи користувача — об'єднання обох шляхів без дублікатів. У коді це визначено в одному місці: scope &lt;b&gt;Permission::grantedTo($user)&lt;/b&gt;. На ньому побудовані і &lt;b&gt;User::effectivePermissions()&lt;/b&gt;, і &lt;b&gt;User::hasPermission()&lt;/b&gt;. А &lt;b&gt;User::permissions()&lt;/b&gt; повертає лише прямі дозволи." style="shape=note;size=14;whiteSpace=wrap;html=1;backgroundOutline=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="270" y="320" width="340" height="215" />
+        </mxCell>
+        <mxCell id="note_02" value="&lt;b&gt;2. Pivot-таблиця (таблиця-посередник)&lt;/b&gt;&lt;br&gt;Зв'язок «багато-до-багатьох» не вміщується в одну колонку: у користувача багато ролей, у ролі багато користувачів. Тому кожне призначення — окремий рядок проміжної таблиці: &lt;b&gt;role_user (user_id = 5, role_id = 2)&lt;/b&gt; означає «користувач 5 має роль 2».&lt;br&gt;Власної моделі pivot не має: у моделях це &lt;b&gt;belongsToMany()&lt;/b&gt; з обох боків. У TypeORM це &lt;i&gt;@ManyToMany + @JoinTable&lt;/i&gt;, у Sequelize — &lt;i&gt;belongsToMany(…, { through })&lt;/i&gt;." style="shape=note;size=14;whiteSpace=wrap;html=1;backgroundOutline=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="630" y="320" width="320" height="200" />
+        </mxCell>
+        <mxCell id="note_03" value="&lt;b&gt;3. Назви за конвенцією Eloquent&lt;/b&gt;&lt;br&gt;Назва pivot-таблиці = назви двох моделей в однині, за алфавітом, через «_»: &lt;b&gt;permission_role&lt;/b&gt;, &lt;b&gt;permission_user&lt;/b&gt;, &lt;b&gt;role_user&lt;/b&gt;. Колонки = назва моделі + &lt;b&gt;_id&lt;/b&gt;.&lt;br&gt;Завдяки цьому &lt;b&gt;belongsToMany(Role::class)&lt;/b&gt; працює без додаткових аргументів. Якщо назвати інакше, таблицю й ключі доведеться передавати вручну." style="shape=note;size=14;whiteSpace=wrap;html=1;backgroundOutline=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1330" y="320" width="330" height="165" />
+        </mxCell>
+        <mxCell id="note_04" value="&lt;b&gt;4. UNIQUE (name), UNIQUE (email)&lt;/b&gt;&lt;br&gt;Назва — «бізнес-ключ» ролі чи дозволу: &lt;i&gt;admin&lt;/i&gt;, &lt;i&gt;orders.view&lt;/i&gt;. Код перевіряє доступ саме за назвою — &lt;b&gt;hasRole('admin')&lt;/b&gt;, &lt;b&gt;hasPermission('orders.view')&lt;/b&gt;, — тому двох ролей з однаковою назвою бути не може. Унікальний індекс гарантує це на рівні бази і заодно робить пошук за назвою швидким. Так само з &lt;b&gt;users.email&lt;/b&gt;: двох користувачів з однією поштою не буває." style="shape=note;size=14;whiteSpace=wrap;html=1;backgroundOutline=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1680" y="320" width="330" height="180" />
+        </mxCell>
+        <mxCell id="note_05" value="&lt;b&gt;5. Складений первинний ключ&lt;/b&gt;&lt;br&gt;&lt;b&gt;PRIMARY KEY (user_id, role_id)&lt;/b&gt;: ключем є пара колонок, окремого &lt;b&gt;id&lt;/b&gt; немає. Пара унікальна, тому одну роль неможливо видати користувачу двічі — навіть якщо два запити прийдуть одночасно, другий INSERT база відхилить.&lt;br&gt;Цей самий ключ працює як індекс для пошуку за першою колонкою: «які ролі має користувач 5?»." style="shape=note;size=14;whiteSpace=wrap;html=1;backgroundOutline=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="440" y="775" width="450" height="145" />
+        </mxCell>
+        <mxCell id="note_06" value="&lt;b&gt;6. Навіщо окремий INDEX на другій колонці&lt;/b&gt;&lt;br&gt;Складений індекс читається зліва направо. За &lt;b&gt;user_id&lt;/b&gt; він шукає швидко, а лише за &lt;b&gt;role_id&lt;/b&gt; — ні: телефонна книга, відсортована за прізвищем, не допоможе знайти людину за іменем.&lt;br&gt;Зворотний напрямок — «хто має роль 2?», &lt;b&gt;$role-&amp;gt;users&lt;/b&gt;, каскадне видалення ролі — обслуговує &lt;b&gt;INDEX (role_id)&lt;/b&gt;. MySQL створив би такий індекс сам заради зовнішнього ключа, SQLite і PostgreSQL — ні, тому він оголошений явно." style="shape=note;size=14;whiteSpace=wrap;html=1;backgroundOutline=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="440" y="935" width="450" height="165" />
+        </mxCell>
+        <mxCell id="note_07" value="&lt;b&gt;7. Зовнішні ключі та ON DELETE CASCADE&lt;/b&gt;&lt;br&gt;Обидві колонки &lt;b&gt;*_id&lt;/b&gt; у pivot-таблиці — зовнішні ключі: призначити роль, якої не існує, база не дасть. &lt;b&gt;foreignId('user_id')-&amp;gt;constrained()-&amp;gt;cascadeOnDelete()&lt;/b&gt; = колонка + FK на &lt;b&gt;users.id&lt;/b&gt; + каскад.&lt;br&gt;Каскад: видалили користувача, роль чи дозвіл — база сама прибирає всі їхні призначення, «висячих» рядків не лишається.&lt;br&gt;&lt;b&gt;Нюанс:&lt;/b&gt; каскад виконує сама база, повз Eloquent і AccessManager, тому в &lt;b&gt;access_logs&lt;/b&gt; такі зняття не потрапляють. Зараз API не вміє видаляти користувачів, ролі чи дозволи, тож це страховка на майбутнє." style="shape=note;size=14;whiteSpace=wrap;html=1;backgroundOutline=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1400" y="775" width="460" height="200" />
+        </mxCell>
+        <mxCell id="note_08" value="&lt;b&gt;8. created_at / updated_at у pivot-таблицях&lt;/b&gt;&lt;br&gt;Заповнюються лише тому, що зв'язки в моделях оголошено з &lt;b&gt;-&amp;gt;withTimestamps()&lt;/b&gt;. Без цього Eloquent залишив би в них NULL. &lt;b&gt;created_at&lt;/b&gt; тут означає «коли видали роль чи дозвіл»." style="shape=note;size=14;whiteSpace=wrap;html=1;backgroundOutline=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1400" y="990" width="460" height="95" />
+        </mxCell>
+        <mxCell id="note_09" value="&lt;b&gt;9. access_logs — журнал, у який лише дописують&lt;/b&gt;&lt;br&gt;Один рядок = одну роль чи один дозвіл видали (&lt;i&gt;granted&lt;/i&gt;) або забрали (&lt;i&gt;revoked&lt;/i&gt;).&lt;br&gt;&lt;b&gt;subject&lt;/b&gt; — кому: користувачу або ролі.&lt;br&gt;&lt;b&gt;target&lt;/b&gt; — що саме: роль або дозвіл.&lt;br&gt;Рядки ніколи не редагують, тому колонки &lt;b&gt;updated_at&lt;/b&gt; немає (у моделі &lt;b&gt;UPDATED_AT = null&lt;/b&gt;).&lt;br&gt;Запис створюється в тій самій транзакції, що й сама зміна: зберігається або і те, і те, або нічого." style="shape=note;size=14;whiteSpace=wrap;html=1;backgroundOutline=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="1310" width="420" height="180" />
+        </mxCell>
+        <mxCell id="note_10" value="&lt;b&gt;10. actor_id: SET NULL замість CASCADE&lt;/b&gt;&lt;br&gt;Хто зробив зміну. Це справжній зовнішній ключ на &lt;b&gt;users.id&lt;/b&gt;, але &lt;b&gt;nullable&lt;/b&gt; і з &lt;b&gt;nullOnDelete()&lt;/b&gt;: видалили адміністратора — його записи в журналі лишаються, просто без автора.&lt;br&gt;Порівняй із pivot: призначення без користувача не має сенсу (CASCADE), а історія без автора — має (SET NULL).&lt;br&gt;Зараз тут завжди NULL: в API немає автентифікації. Контролери вже передають &lt;b&gt;$request-&amp;gt;user()&lt;/b&gt;, тож після появи логіну колонка почне заповнюватися сама." style="shape=note;size=14;whiteSpace=wrap;html=1;backgroundOutline=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="1310" width="390" height="200" />
+        </mxCell>
+        <mxCell id="note_11" value="&lt;b&gt;11. Поліморфний зв'язок: morphs() і morphTo()&lt;/b&gt;&lt;br&gt;Пара &lt;b&gt;*_type + *_id&lt;/b&gt; посилається на рядок в одній із кількох таблиць. У &lt;b&gt;_type&lt;/b&gt; лежить псевдонім &lt;i&gt;user&lt;/i&gt;, &lt;i&gt;role&lt;/i&gt; або &lt;i&gt;permission&lt;/i&gt;, у &lt;b&gt;_id&lt;/b&gt; — id запису. Псевдоніми задає morph map в AppServiceProvider: це не назви PHP-класів, тож перейменування класу не зламає старі рядки.&lt;br&gt;Одна колонка не може мати зовнішній ключ на дві таблиці, тому FK тут свідомо &lt;b&gt;немає&lt;/b&gt; (пунктир на схемі). Наслідок: запис журналу переживає видалення того, що він описує.&lt;br&gt;&lt;b&gt;$table-&amp;gt;morphs('subject')&lt;/b&gt; створює обидві колонки і складений індекс — для запитів на кшталт «уся історія користувача 5»." style="shape=note;size=14;whiteSpace=wrap;html=1;backgroundOutline=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="910" y="1310" width="460" height="200" />
+        </mxCell>
+        <mxCell id="note_12" value="&lt;b&gt;12. Як читати міграцію: Blueprint → SQL&lt;/b&gt;&lt;br&gt;&lt;b&gt;id()&lt;/b&gt; → BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY&lt;br&gt;&lt;b&gt;string('name')&lt;/b&gt; → VARCHAR(255)&lt;br&gt;&lt;b&gt;timestamps()&lt;/b&gt; → created_at + updated_at, TIMESTAMP NULL&lt;br&gt;&lt;b&gt;foreignId('user_id')-&amp;gt;constrained()&lt;/b&gt; → BIGINT UNSIGNED + FK на users.id (таблицю Laravel вгадує з назви колонки)&lt;br&gt;&lt;b&gt;morphs('subject')&lt;/b&gt; → subject_type + subject_id + складений індекс&lt;br&gt;&lt;b&gt;-&amp;gt;nullable()&lt;/b&gt;, &lt;b&gt;-&amp;gt;unique()&lt;/b&gt;, &lt;b&gt;-&amp;gt;useCurrent()&lt;/b&gt; → NULL, UNIQUE, DEFAULT CURRENT_TIMESTAMP" style="shape=note;size=14;whiteSpace=wrap;html=1;backgroundOutline=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1400" y="1310" width="430" height="180" />
+        </mxCell>
+        <mxCell id="note_13" value="&lt;b&gt;13. Чого немає на схемі&lt;/b&gt;&lt;br&gt;Службові таблиці Laravel зі стартового шаблону: &lt;i&gt;password_reset_tokens, sessions, cache, cache_locks, jobs, job_batches, failed_jobs&lt;/i&gt;. Власних моделей вони не мають і до ролей та дозволів не стосуються." style="shape=note;size=14;whiteSpace=wrap;html=1;backgroundOutline=1;align=left;verticalAlign=top;spacing=10;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1850" y="1310" width="380" height="115" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
