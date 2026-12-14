@@ -179,4 +179,22 @@ class UserRolesApiTest extends TestCase
         $this->assertDatabaseHas('role_user', ['user_id' => $user->id, 'role_id' => $role->id]);
         $this->assertDatabaseEmpty('access_logs');
     }
+
+    public function test_an_id_in_the_url_that_is_not_a_number_is_a_404(): void
+    {
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+        $user->roles()->attach($role);
+
+        // MySQL compares "1abc" with an integer column as 1, so without the
+        // numeric route patterns these would act on user 1 and role 1.
+        $this->getJson("/api/users/{$user->id}abc/roles")
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'Resource not found.']);
+
+        $this->putJson("/api/users/{$user->id}abc/roles", ['role_ids' => []])->assertNotFound();
+        $this->deleteJson("/api/users/{$user->id}/roles/{$role->id}abc")->assertNotFound();
+
+        $this->assertDatabaseCount('role_user', 1);
+    }
 }

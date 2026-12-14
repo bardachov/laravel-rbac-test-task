@@ -5,6 +5,11 @@
 .env
 .env.*
 !.env.docker
+# Caches generated on the host. "php artisan config:cache" writes the host's
+# whole configuration, credentials included, to bootstrap/cache/config.php, and
+# Laravel prefers that file to .env. The image builds its own.
+bootstrap/cache/*
+!bootstrap/cache/.gitignore
 vendor
 node_modules
 database/*.sqlite*

@@ -112,7 +112,7 @@ curl localhost:8000/api/access-logs
 - **PUT logs only the difference.** Replacing `[1, 2]` with `[2, 3]` logs "revoked 1" and "granted 3".
 - **DELETE answers 404 for something that is not assigned.** That includes a permission the user only inherits from a role: it has to be removed from the role, or the role from the user.
 - **Validation rejects the whole request** (422) if any id is unknown, duplicated or not an integer, or if the ids arrive as a JSON object (`{"role_ids": {}}`) instead of an array. Nothing is half-applied. An id may be sent as a number or as a numeric string (`"1"`, `"+1"`); it is cast to an integer before it is used.
-- An unknown user or role is a 404 with `{"message": "Resource not found."}`.
+- An unknown user or role is a 404 with `{"message": "Resource not found."}`. So is an id that is not a number: the routes accept digits only, because MySQL would otherwise read `/api/users/1abc/roles` as user 1.
 
 ## Data model
 
@@ -192,7 +192,7 @@ Where to look:
 | `app/Rules/JsonList.php` | Rejects a JSON object where a list of ids is expected (PHP decodes `{}` and `[]` to the same empty array) |
 | `routes/api.php` | All routes on one page |
 | `database/migrations`, `database/seeders` | Schema and demo data |
-| `tests/Feature` | 62 tests: relationships, effective permissions, every endpoint, the audit log, the seeder |
+| `tests/Feature` | 63 tests: relationships, effective permissions, every endpoint, the audit log, the seeder |
 
 ## Design decisions
 
@@ -221,7 +221,7 @@ Where to look:
 ## Quality checks
 
 ```bash
-composer test      # 62 feature tests
+composer test      # 63 feature tests
 composer lint      # Laravel Pint
 composer analyse   # Larastan (PHPStan) at level 8
 ```
@@ -238,4 +238,5 @@ These are deliberate omissions for a test task, not oversights.
 - **Validation runs one `exists` query per id.** Fine for a handful of ids; a custom rule with a single `WHERE id IN (...)` would fix it.
 - **The log stores ids, not names.** After a role is deleted its log entries remain but show `"name": null`.
 - **No CRUD for users, roles and permissions themselves.** They come from the seeder.
+- **SQLite is the convenience database, not the target.** With `transaction_mode = IMMEDIATE` every transaction takes SQLite's single write lock, including the read-only one around the permission listing. On PHP 8.4+ concurrent requests against a SQLite file therefore queue up behind each other, and one that waits longer than the 5 second busy timeout fails. MySQL, which the Docker demo and the second CI job use, has neither limit.
 - **The Docker image runs PHP's built-in server.** It is a demo environment, not a production setup.

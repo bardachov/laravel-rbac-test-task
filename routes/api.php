@@ -34,9 +34,13 @@ Route::get('access-logs', [AccessLogController::class, 'index']);
 | parent's relationship: {role} in users/{user}/roles/{role} is looked up in
 | $user->roles(), so a role the user does not have is a 404.
 |
+| whereNumber() keeps anything but digits out of the ids. MySQL compares the
+| string "1abc" with an integer column as 1, so without it users/1abc/roles
+| would quietly act on user 1.
+|
 */
 
-Route::scopeBindings()->group(function () {
+Route::scopeBindings()->whereNumber(['user', 'role', 'permission'])->group(function () {
     Route::controller(UserRoleController::class)->prefix('users/{user}/roles')->group(function () {
         Route::get('/', 'index');
         Route::post('/', 'store');
