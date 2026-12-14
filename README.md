@@ -205,7 +205,7 @@ Where to look:
 | `app/Rules/JsonList.php` | Rejects a JSON object where a list of ids is expected (PHP decodes `{}` and `[]` to the same empty array) |
 | `routes/api.php` | All routes on one page |
 | `database/migrations`, `database/seeders` | Schema and demo data |
-| `tests/Feature` | 69 tests: relationships, effective permissions, every endpoint, the audit log, the seeder, the Postman collection |
+| `tests/Feature` | 74 tests: relationships, effective permissions, every endpoint, the audit log, the seeder, the Postman collection |
 | `postman` | The Postman collection: every route, with tests |
 
 ## Design decisions
@@ -235,7 +235,7 @@ Where to look:
 ## Quality checks
 
 ```bash
-composer test      # 69 feature tests
+composer test      # 74 feature tests
 composer lint      # Laravel Pint
 composer analyse   # Larastan (PHPStan) at level 8
 ```
@@ -247,6 +247,7 @@ GitHub Actions runs all three on every push, runs the test suite a second time a
 These are deliberate omissions for a test task, not oversights.
 
 - **No authentication or authorization on the endpoints.** The task did not ask for it. The seam is there: every `AccessManager` method accepts the acting user, the controllers already pass `$request->user()`, and the log has an `actor_id` column. Adding Sanctum and a `can:team.manage` middleware would complete it.
+- **CORS is closed.** Laravel's default allows every origin. Without authentication that would let any web page open in a browser on the same machine read and change the data through `http://localhost:8000`. Here no origin is allowed unless it is listed in `CORS_ALLOWED_ORIGINS` (see `config/cors.php`). curl, Postman and server-to-server clients are not affected, and a front end on its own origin needs that one setting.
 - **No permission cache.** `hasPermission()` is one indexed query per call. A product would cache a user's permission set and invalidate it from an `AccessChanged` listener.
 - **The listing scans the `permissions` table.** That is the right trade for a table with tens or hundreds of rows. With about 1,000 permissions and 275 effective ones per user the listing took about 30 ms on MySQL 8.4, most of it PHP hydration. A `UNION` starting from the user's pivot rows was about five times faster but cannot report the origin.
 - **Validation runs one `exists` query per id.** Fine for a handful of ids; a custom rule with a single `WHERE id IN (...)` would fix it.
