@@ -20,7 +20,7 @@ Everything above is implemented, including the bonus.
 docker compose up --build
 ```
 
-The API is on <http://localhost:8000>. The first start creates the MySQL schema and the demo data. Both ports (8000 for the API, 3307 for MySQL) are published on `127.0.0.1` only, because the demo has no authentication and uses demo credentials.
+Open <http://localhost:8000> for the list of endpoints, then try <http://localhost:8000/api/users> or <http://localhost:8000/api/users/3/permissions>. The first start creates the MySQL schema and the demo data. Both ports (8000 for the API, 3307 for MySQL) are published on `127.0.0.1` only, because the demo has no authentication and uses demo credentials.
 
 ```bash
 docker compose exec app php artisan test   # runs on in-memory SQLite, the demo data is not touched
@@ -66,6 +66,7 @@ All endpoints are under `/api` and speak JSON. There is no authentication (see [
 | GET, POST, PUT, DELETE | `/roles/{role}/permissions[/{permission}]` | The same four operations for the permissions of a role |
 | GET | `/users`, `/roles`, `/permissions` | Reference lists (ids for the calls above) |
 | GET | `/access-logs` | The audit log, newest first |
+| GET | `/` | The list of endpoints (also served at the bare host, `http://localhost:8000/`) |
 
 ### Examples
 
@@ -192,7 +193,7 @@ Where to look:
 | `app/Rules/JsonList.php` | Rejects a JSON object where a list of ids is expected (PHP decodes `{}` and `[]` to the same empty array) |
 | `routes/api.php` | All routes on one page |
 | `database/migrations`, `database/seeders` | Schema and demo data |
-| `tests/Feature` | 63 tests: relationships, effective permissions, every endpoint, the audit log, the seeder |
+| `tests/Feature` | 64 tests: relationships, effective permissions, every endpoint, the audit log, the seeder |
 
 ## Design decisions
 
@@ -221,7 +222,7 @@ Where to look:
 ## Quality checks
 
 ```bash
-composer test      # 63 feature tests
+composer test      # 64 feature tests
 composer lint      # Laravel Pint
 composer analyse   # Larastan (PHPStan) at level 8
 ```

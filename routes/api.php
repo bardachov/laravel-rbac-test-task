@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AccessLogController;
+use App\Http\Controllers\Api\IndexController;
 use App\Http\Controllers\Api\PermissionController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -8,6 +9,18 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\UserPermissionController;
 use App\Http\Controllers\Api\UserRoleController;
 use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Index
+|--------------------------------------------------------------------------
+|
+| GET /api lists the endpoints. The bare host (GET /) answers with the same
+| list, see bootstrap/app.php.
+|
+*/
+
+Route::get('/', IndexController::class);
 
 /*
 |--------------------------------------------------------------------------

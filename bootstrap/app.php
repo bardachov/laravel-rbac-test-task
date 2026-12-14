@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\IndexController;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -11,6 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // There are no web pages. Somebody who opens the bare host in a browser
+        // gets the list of endpoints instead of a 404.
+        then: fn () => Route::get('/', IndexController::class),
     )
     ->withMiddleware(function (Middleware $middleware): void {
         //

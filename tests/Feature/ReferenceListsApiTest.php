@@ -12,6 +12,18 @@ class ReferenceListsApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_the_bare_host_and_the_api_root_list_the_endpoints(): void
+    {
+        foreach (['/', '/api'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertJsonPath('name', 'Roles and permissions API')
+                ->assertJsonCount(16, 'endpoints')
+                ->assertJsonPath('endpoints.0', 'GET /api/users')
+                ->assertJsonFragment(['DELETE /api/users/{user}/roles/{role}']);
+        }
+    }
+
     public function test_it_lists_users_with_their_roles(): void
     {
         $user = User::factory()->create();
