@@ -131,6 +131,23 @@ class UserPermissionsApiTest extends TestCase
         $this->assertTrue($user->hasPermission($permission->name));
     }
 
+    public function test_a_permission_that_a_concurrent_request_revoked_first_is_a_404(): void
+    {
+        $user = User::factory()->create();
+        $permission = Permission::factory()->create();
+        $user->permissions()->attach($permission);
+
+        // Like the test for roles (UserRolesApiTest): the binding finds the
+        // permission, the other request removes it before this one gets the lock.
+        Permission::retrieved(fn (Permission $found) => $user->permissions()->detach($found->id));
+
+        $this->deleteJson("/api/users/{$user->id}/permissions/{$permission->id}")
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'Resource not found.']);
+
+        $this->assertDatabaseCount('access_logs', 0);
+    }
+
     public function test_it_rejects_invalid_permission_ids(): void
     {
         $user = User::factory()->create();

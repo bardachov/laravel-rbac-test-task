@@ -40,12 +40,17 @@ final class AccessManager
     /**
      * Remove roles/permissions. Ids that are not assigned are ignored.
      *
+     * The answer is what this call really removed. It can be less than what was
+     * asked for: a concurrent request may have removed an id between the moment
+     * the caller looked and the moment this call got the lock.
+     *
      * @param  BelongsToMany<Role, User>|BelongsToMany<Permission, User>|BelongsToMany<Permission, Role>  $relation
      * @param  array<int>  $ids
+     * @return array<int> the ids that were assigned and are now removed
      */
-    public function revoke(BelongsToMany $relation, array $ids, ?User $actor = null): void
+    public function revoke(BelongsToMany $relation, array $ids, ?User $actor = null): array
     {
-        $this->change($relation, $actor, function () use ($relation, $ids): array {
+        return $this->change($relation, $actor, function () use ($relation, $ids): array {
             // detach() only returns a row count, so work out which of the ids
             // are really assigned before removing them.
             $assigned = array_values(array_intersect($ids, $relation->allRelatedIds()->all()));
@@ -53,7 +58,7 @@ final class AccessManager
             $relation->detach($assigned);
 
             return ['attached' => [], 'detached' => $assigned];
-        });
+        })['detached'];
     }
 
     /**
@@ -71,12 +76,13 @@ final class AccessManager
     /**
      * @param  BelongsToMany<Role, User>|BelongsToMany<Permission, User>|BelongsToMany<Permission, Role>  $relation
      * @param  Closure(): array{attached: array<int>, detached: array<int>}  $operation
+     * @return array{attached: array<int>, detached: array<int>} what the operation really changed
      */
-    private function change(BelongsToMany $relation, ?User $actor, Closure $operation): void
+    private function change(BelongsToMany $relation, ?User $actor, Closure $operation): array
     {
         $subject = $relation->getParent();
 
-        DB::transaction(function () use ($relation, $subject, $actor, $operation): void {
+        return DB::transaction(function () use ($relation, $subject, $actor, $operation): array {
             // Lock the subject's row so that concurrent changes for the same user
             // or role run one after another. Without it two requests could both
             // read "not assigned yet" and both insert: one would fail on the
@@ -87,7 +93,7 @@ final class AccessManager
             $changes = $operation();
 
             if ($changes['attached'] === [] && $changes['detached'] === []) {
-                return;
+                return $changes;
             }
 
             // Dispatched inside the transaction: synchronous listeners (the audit
@@ -99,6 +105,8 @@ final class AccessManager
                 $changes['detached'],
                 $actor,
             );
+
+            return $changes;
         });
     }
 }

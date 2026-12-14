@@ -75,6 +75,24 @@ class RolePermissionsApiTest extends TestCase
         $this->deleteJson("/api/roles/{$role->id}/permissions/{$permission->id}")->assertNotFound();
     }
 
+    public function test_a_permission_that_a_concurrent_request_removed_first_is_a_404(): void
+    {
+        $role = Role::factory()->create();
+        $permission = Permission::factory()->create();
+        $role->permissions()->attach($permission);
+
+        // Like the test for the roles of a user (UserRolesApiTest): the binding
+        // finds the permission, the other request removes it before this one
+        // gets the lock.
+        Permission::retrieved(fn (Permission $found) => $role->permissions()->detach($found->id));
+
+        $this->deleteJson("/api/roles/{$role->id}/permissions/{$permission->id}")
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'Resource not found.']);
+
+        $this->assertDatabaseCount('access_logs', 0);
+    }
+
     public function test_it_rejects_invalid_permission_ids(): void
     {
         $role = Role::factory()->create();

@@ -123,7 +123,7 @@ The tests expect the demo data. Requests that change something work on user 6 an
 
 - **POST is idempotent.** Assigning a role the user already has changes nothing, returns 200 and writes nothing to the log.
 - **PUT logs only the difference.** Replacing `[1, 2]` with `[2, 3]` logs "revoked 1" and "granted 3".
-- **DELETE answers 404 for something that is not assigned.** That includes a permission the user only inherits from a role: it has to be removed from the role, or the role from the user.
+- **DELETE answers 404 for something that is not assigned.** That includes a permission the user only inherits from a role: it has to be removed from the role, or the role from the user. The rule holds under concurrency too: of two simultaneous DELETEs for the same assignment one answers 204 and the other 404, and the audit log gets one entry.
 - **Validation rejects the whole request** (422) if any id is unknown, duplicated or not an integer, or if the ids arrive as a JSON object (`{"role_ids": {}}`) instead of an array. Nothing is half-applied. Ids have to be JSON integers: `"1"`, `"+1"`, `true` and `1.0` are rejected, because PHP's loose integer check would read every one of them as 1.
 - An unknown user or role is a 404 with `{"message": "Resource not found."}`. So is an id that is not a number: the routes accept digits only, because MySQL would otherwise read `/api/users/1abc/roles` as user 1.
 
@@ -205,7 +205,7 @@ Where to look:
 | `app/Rules/JsonList.php` | Rejects a JSON object where a list of ids is expected (PHP decodes `{}` and `[]` to the same empty array) |
 | `routes/api.php` | All routes on one page |
 | `database/migrations`, `database/seeders` | Schema and demo data |
-| `tests/Feature` | 66 tests: relationships, effective permissions, every endpoint, the audit log, the seeder, the Postman collection |
+| `tests/Feature` | 69 tests: relationships, effective permissions, every endpoint, the audit log, the seeder, the Postman collection |
 | `postman` | The Postman collection: every route, with tests |
 
 ## Design decisions
@@ -235,7 +235,7 @@ Where to look:
 ## Quality checks
 
 ```bash
-composer test      # 66 feature tests
+composer test      # 69 feature tests
 composer lint      # Laravel Pint
 composer analyse   # Larastan (PHPStan) at level 8
 ```

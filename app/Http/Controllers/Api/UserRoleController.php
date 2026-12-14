@@ -52,7 +52,12 @@ final class UserRoleController extends Controller
      */
     public function destroy(Request $request, User $user, Role $role): Response
     {
-        $this->access->revoke($user->roles(), [$role->id], $request->user());
+        $removed = $this->access->revoke($user->roles(), [$role->id], $request->user());
+
+        // The route binding found the role, but it ran before the lock. Of two
+        // simultaneous DELETEs both get this far and only one removes anything.
+        // The other one gets the 404 it would have got a moment later.
+        abort_if($removed === [], 404);
 
         return response()->noContent();
     }

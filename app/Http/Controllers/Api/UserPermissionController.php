@@ -53,7 +53,10 @@ final class UserPermissionController extends Controller
      */
     public function destroy(Request $request, User $user, Permission $permission): Response
     {
-        $this->access->revoke($user->permissions(), [$permission->id], $request->user());
+        $removed = $this->access->revoke($user->permissions(), [$permission->id], $request->user());
+
+        // A concurrent DELETE got there first, see UserRoleController::destroy().
+        abort_if($removed === [], 404);
 
         return response()->noContent();
     }

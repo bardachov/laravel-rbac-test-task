@@ -114,6 +114,24 @@ class UserRolesApiTest extends TestCase
         $this->assertDatabaseCount('role_user', 1);
     }
 
+    public function test_a_role_that_a_concurrent_request_took_away_first_is_a_404(): void
+    {
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+        $user->roles()->attach($role);
+
+        // The losing side of two simultaneous DELETEs: the route binding finds
+        // the role, and by the time the controller holds the lock the other
+        // request has already taken it away.
+        Role::retrieved(fn (Role $found) => $user->roles()->detach($found->id));
+
+        $this->deleteJson("/api/users/{$user->id}/roles/{$role->id}")
+            ->assertNotFound()
+            ->assertExactJson(['message' => 'Resource not found.']);
+
+        $this->assertDatabaseCount('access_logs', 0);
+    }
+
     public function test_it_rejects_invalid_role_ids(): void
     {
         $user = User::factory()->create();
