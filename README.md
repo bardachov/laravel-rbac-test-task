@@ -206,7 +206,7 @@ Where to look:
 | `app/Http/Middleware/RefuseCrossOriginWrites.php` | Answers 403 to a write that a web page from another origin sent (CORS alone does not stop those) |
 | `routes/api.php` | All routes on one page |
 | `database/migrations`, `database/seeders` | Schema and demo data |
-| `tests/Feature` | 82 tests: relationships, effective permissions, every endpoint, the audit log, the seeder, the Postman collection |
+| `tests/Feature` | 83 tests: relationships, effective permissions, every endpoint, the audit log, the seeder, the Postman collection |
 | `postman` | The Postman collection: every route, with tests |
 
 ## Design decisions
@@ -236,7 +236,7 @@ Where to look:
 ## Quality checks
 
 ```bash
-composer test      # 82 feature tests
+composer test      # 83 feature tests
 composer lint      # Laravel Pint
 composer analyse   # Larastan (PHPStan) at level 8
 ```

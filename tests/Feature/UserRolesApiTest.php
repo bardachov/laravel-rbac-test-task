@@ -179,6 +179,27 @@ class UserRolesApiTest extends TestCase
         $this->assertDatabaseCount('role_user', 1);
     }
 
+    public function test_a_body_that_php_reads_in_two_ways_is_not_accepted(): void
+    {
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+        $user->roles()->attach($role);
+
+        // A key that starts with a NUL byte decodes as an array (how Laravel
+        // reads the body) and fails as an object (how the list rule looks at
+        // it). The rule used to take that failure for "not an object" and let
+        // {} through as an empty list, which on a PUT removes every role.
+        $body = '{"\u0000a": 1, "role_ids": {}}';
+        $this->assertNull(json_decode($body));
+        $this->assertSame([], json_decode($body, true)['role_ids']);
+
+        $this->call('PUT', "/api/users/{$user->id}/roles", server: ['CONTENT_TYPE' => 'application/json'], content: $body)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('role_ids');
+
+        $this->assertDatabaseCount('role_user', 1);
+    }
+
     public function test_an_id_that_is_not_a_json_integer_is_rejected(): void
     {
         $user = User::factory()->create();
