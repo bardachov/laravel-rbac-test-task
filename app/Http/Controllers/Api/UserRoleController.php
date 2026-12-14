@@ -31,7 +31,7 @@ final class UserRoleController extends Controller
      */
     public function store(RoleIdsRequest $request, User $user): AnonymousResourceCollection
     {
-        $this->access->grant($user->roles(), $request->validated('role_ids'), $request->user());
+        $this->access->grant($user->roles(), $request->roleIds(), $request->user());
 
         return $this->index($user);
     }
@@ -41,7 +41,7 @@ final class UserRoleController extends Controller
      */
     public function update(RoleIdsRequest $request, User $user): AnonymousResourceCollection
     {
-        $this->access->replace($user->roles(), $request->validated('role_ids'), $request->user());
+        $this->access->replace($user->roles(), $request->roleIds(), $request->user());
 
         return $this->index($user);
     }

@@ -162,4 +162,21 @@ class UserPermissionsApiTest extends TestCase
 
         $this->assertDatabaseCount('permission_user', 1);
     }
+
+    public function test_an_id_sent_as_a_string_means_the_same_as_the_integer(): void
+    {
+        $user = User::factory()->create();
+        $permission = Permission::factory()->create();
+        $user->permissions()->attach($permission);
+
+        // "+1" passes the integer rule. Passed on as a string it made sync()
+        // detach permission 1 and never attach it again.
+        $this->putJson("/api/users/{$user->id}/permissions", ['permission_ids' => ['+'.$permission->id]])
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $permission->id);
+
+        $this->assertDatabaseHas('permission_user', ['user_id' => $user->id, 'permission_id' => $permission->id]);
+        $this->assertDatabaseEmpty('access_logs');
+    }
 }

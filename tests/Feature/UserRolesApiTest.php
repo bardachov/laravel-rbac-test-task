@@ -160,4 +160,23 @@ class UserRolesApiTest extends TestCase
 
         $this->assertDatabaseCount('role_user', 1);
     }
+
+    public function test_an_id_sent_as_a_string_means_the_same_as_the_integer(): void
+    {
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+        $user->roles()->attach($role);
+
+        // "+1" passes the integer rule. Passed on as a string it made sync()
+        // detach role 1 and never attach it again.
+        $this->putJson("/api/users/{$user->id}/roles", ['role_ids' => ['+'.$role->id]])
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $role->id);
+
+        $this->postJson("/api/users/{$user->id}/roles", ['role_ids' => [(string) $role->id]])->assertOk();
+
+        $this->assertDatabaseHas('role_user', ['user_id' => $user->id, 'role_id' => $role->id]);
+        $this->assertDatabaseEmpty('access_logs');
+    }
 }

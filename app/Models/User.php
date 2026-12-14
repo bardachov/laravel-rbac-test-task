@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -51,17 +52,20 @@ class User extends Authenticatable
      *  - `roles` holds only those of the user's roles that include it.
      *
      * Runs two queries no matter how many roles and permissions are involved.
+     * Both run in one transaction, so that they read the same snapshot (InnoDB's
+     * default REPEATABLE READ). Otherwise a role revoked between the two queries
+     * would leave a permission that is listed without any source.
      *
      * @return Collection<int, Permission>
      */
     public function effectivePermissions(): Collection
     {
-        return Permission::query()
+        return DB::transaction(fn () => Permission::query()
             ->grantedTo($this)
             ->withExists(['users as is_direct' => fn (Builder $users) => $users->whereKey($this->getKey())])
             ->with(['roles' => fn (BelongsToMany $roles) => $roles->whereAttachedTo($this)->orderBy('name')])
             ->orderBy('name')
-            ->get();
+            ->get());
     }
 
     public function hasRole(string $name): bool

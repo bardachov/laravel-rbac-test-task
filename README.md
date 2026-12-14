@@ -111,7 +111,7 @@ curl localhost:8000/api/access-logs
 - **POST is idempotent.** Assigning a role the user already has changes nothing, returns 200 and writes nothing to the log.
 - **PUT logs only the difference.** Replacing `[1, 2]` with `[2, 3]` logs "revoked 1" and "granted 3".
 - **DELETE answers 404 for something that is not assigned.** That includes a permission the user only inherits from a role: it has to be removed from the role, or the role from the user.
-- **Validation rejects the whole request** (422) if any id is unknown, duplicated or not an integer, or if the ids arrive as a JSON object (`{"role_ids": {}}`) instead of an array. Nothing is half-applied.
+- **Validation rejects the whole request** (422) if any id is unknown, duplicated or not an integer, or if the ids arrive as a JSON object (`{"role_ids": {}}`) instead of an array. Nothing is half-applied. An id may be sent as a number or as a numeric string (`"1"`, `"+1"`); it is cast to an integer before it is used.
 - An unknown user or role is a 404 with `{"message": "Resource not found."}`.
 
 ## Data model
@@ -192,7 +192,7 @@ Where to look:
 | `app/Rules/JsonList.php` | Rejects a JSON object where a list of ids is expected (PHP decodes `{}` and `[]` to the same empty array) |
 | `routes/api.php` | All routes on one page |
 | `database/migrations`, `database/seeders` | Schema and demo data |
-| `tests/Feature` | 60 tests: relationships, effective permissions, every endpoint, the audit log, the seeder |
+| `tests/Feature` | 62 tests: relationships, effective permissions, every endpoint, the audit log, the seeder |
 
 ## Design decisions
 
@@ -202,7 +202,7 @@ Where to look:
 
 **"All permissions of a user" means effective permissions.** The endpoint returns direct and inherited permissions in one list without duplicates, and each entry says where it comes from (`direct`, `via_roles`). The stricter reading (direct only) is still visible in the same response.
 
-**One definition of "effective".** The `Permission::grantedTo($user)` scope is used both for the listing and for `User::hasPermission()`, so the two cannot disagree. The listing takes two queries however many roles and permissions are involved, and a test pins that number.
+**One definition of "effective".** The `Permission::grantedTo($user)` scope is used both for the listing and for `User::hasPermission()`, so the two cannot disagree. The listing takes two queries however many roles and permissions are involved, and a test pins that number. Both run in one transaction so that they read the same snapshot: in an experiment with a second MySQL connection revoking the user's only role between the two queries, the listing without the transaction showed a permission with `"direct": false` and no roles.
 
 **One service for every change.** `AccessManager` takes the relation to change (`$user->roles()`, `$user->permissions()`, `$role->permissions()`), so the same three methods (`grant`, `revoke`, `replace`) cover all three relationships. It builds on Eloquent's `sync()`, which already reports what was attached and detached.
 
@@ -221,7 +221,7 @@ Where to look:
 ## Quality checks
 
 ```bash
-composer test      # 60 feature tests
+composer test      # 62 feature tests
 composer lint      # Laravel Pint
 composer analyse   # Larastan (PHPStan) at level 8
 ```

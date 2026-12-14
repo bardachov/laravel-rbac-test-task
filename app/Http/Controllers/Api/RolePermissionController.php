@@ -31,7 +31,7 @@ final class RolePermissionController extends Controller
      */
     public function store(PermissionIdsRequest $request, Role $role): AnonymousResourceCollection
     {
-        $this->access->grant($role->permissions(), $request->validated('permission_ids'), $request->user());
+        $this->access->grant($role->permissions(), $request->permissionIds(), $request->user());
 
         return $this->index($role);
     }
@@ -41,7 +41,7 @@ final class RolePermissionController extends Controller
      */
     public function update(PermissionIdsRequest $request, Role $role): AnonymousResourceCollection
     {
-        $this->access->replace($role->permissions(), $request->validated('permission_ids'), $request->user());
+        $this->access->replace($role->permissions(), $request->permissionIds(), $request->user());
 
         return $this->index($role);
     }
