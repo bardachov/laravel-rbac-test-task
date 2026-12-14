@@ -77,6 +77,9 @@ jobs:
           timeout 30 sh -c 'until curl -fs http://127.0.0.1:8000/up > /dev/null; do sleep 1; done'
           npx --yes newman@6.2.3 run postman/roles-and-permissions.postman_collection.json
         env:
+          # npx downloads newman and everything it depends on. None of it needs
+          # an install script, so none is allowed to run one on the runner.
+          NPM_CONFIG_IGNORE_SCRIPTS: 'true'
           DB_CONNECTION: mysql
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
