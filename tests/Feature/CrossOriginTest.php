@@ -1,0 +1,153 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+/**
+ * The API has no authentication, so the browser's same-origin policy is the
+ * only thing between it and every web page open on the same machine.
+ *
+ * Reading is a matter of CORS (config/cors.php): the browser hides the answer
+ * from a page whose origin is not listed. Writing is not, because some
+ * requests are sent without asking first. Those are refused on the server
+ * (RefuseCrossOriginWrites).
+ */
+class CrossOriginTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const FOREIGN_ORIGIN = 'https://evil.example';
+
+    public function test_a_page_from_another_origin_is_not_allowed_to_read_the_api(): void
+    {
+        // The request itself is answered: CORS does not stop a request, it
+        // tells the browser whether the page may see the answer. Without the
+        // header the browser keeps the response from the page.
+        $this->getJson('/api/users', ['Origin' => self::FOREIGN_ORIGIN])
+            ->assertOk()
+            ->assertHeaderMissing('Access-Control-Allow-Origin');
+    }
+
+    public function test_a_preflight_from_another_origin_is_not_approved(): void
+    {
+        $user = User::factory()->create();
+
+        // A PUT with a JSON body is not a "simple" request: the browser asks
+        // first (OPTIONS) and sends the PUT only if the answer names the origin.
+        $this->options("/api/users/{$user->id}/roles", [], [
+            'Origin' => self::FOREIGN_ORIGIN,
+            'Access-Control-Request-Method' => 'PUT',
+            'Access-Control-Request-Headers' => 'content-type',
+        ])->assertHeaderMissing('Access-Control-Allow-Origin');
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function foreignOrigins(): array
+    {
+        return [
+            'another site' => [self::FOREIGN_ORIGIN],
+            'another port on the same host' => ['http://localhost:3000'],
+            // What a sandboxed iframe or a page opened from a file sends.
+            'an opaque origin' => ['null'],
+        ];
+    }
+
+    #[DataProvider('foreignOrigins')]
+    public function test_a_form_on_a_foreign_page_cannot_delete_through_method_spoofing(string $origin): void
+    {
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+        $user->roles()->attach($role);
+
+        // <form method="POST"> with a hidden field _method=DELETE. A form post
+        // needs no preflight, and Laravel routes it as a DELETE.
+        $this->call('POST', "/api/users/{$user->id}/roles/{$role->id}", ['_method' => 'DELETE'], server: ['HTTP_ORIGIN' => $origin])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('role_user', ['user_id' => $user->id, 'role_id' => $role->id]);
+    }
+
+    #[DataProvider('foreignOrigins')]
+    public function test_json_labelled_as_plain_text_on_a_foreign_page_cannot_assign_roles(string $origin): void
+    {
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+
+        // fetch() with "Content-Type: text/plain; x=/json". For the browser the
+        // type is text/plain, which needs no preflight. Laravel looks for
+        // "/json" anywhere in the header and parses the body as JSON.
+        $server = ['HTTP_ORIGIN' => $origin, 'CONTENT_TYPE' => 'text/plain; x=/json'];
+
+        $this->call('POST', "/api/users/{$user->id}/roles", server: $server, content: (string) json_encode(['role_ids' => [$role->id]]))
+            ->assertForbidden();
+
+        $this->call('POST', "/api/users/{$user->id}/roles?_method=PUT", server: $server, content: (string) json_encode(['role_ids' => []]))
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('role_user', ['user_id' => $user->id]);
+        $this->assertDatabaseCount('access_logs', 0);
+    }
+
+    public function test_without_an_origin_header_the_browsers_own_label_decides(): void
+    {
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+        $url = "/api/users/{$user->id}/roles";
+        $body = ['role_ids' => [$role->id]];
+
+        // Browsers label every request with where it comes from.
+        $this->postJson($url, $body, ['Sec-Fetch-Site' => 'cross-site'])->assertForbidden();
+        $this->postJson($url, $body, ['Sec-Fetch-Site' => 'same-site'])->assertForbidden();
+        $this->postJson($url, $body, ['Sec-Fetch-Site' => 'same-origin'])->assertOk();
+    }
+
+    public function test_clients_that_are_not_browsers_are_not_affected(): void
+    {
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+
+        // curl, Postman, another server: no Origin, no Sec-Fetch-Site.
+        $this->postJson("/api/users/{$user->id}/roles", ['role_ids' => [$role->id]])->assertOk();
+        $this->deleteJson("/api/users/{$user->id}/roles/{$role->id}")->assertNoContent();
+    }
+
+    public function test_an_origin_listed_in_the_configuration_may_read_and_write(): void
+    {
+        config(['cors.allowed_origins' => ['https://app.example.com']]);
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+        $headers = ['Origin' => 'https://app.example.com'];
+
+        $this->getJson('/api/users', $headers)
+            ->assertOk()
+            ->assertHeader('Access-Control-Allow-Origin', 'https://app.example.com');
+
+        $this->postJson("/api/users/{$user->id}/roles", ['role_ids' => [$role->id]], $headers)->assertOk();
+
+        // Another origin is still refused. With a single allowed origin the
+        // CORS header always names that origin, which does not match the page
+        // that asked, so the browser hides the answer from it as before.
+        $this->getJson('/api/users', ['Origin' => self::FOREIGN_ORIGIN])
+            ->assertHeader('Access-Control-Allow-Origin', 'https://app.example.com');
+
+        $this->postJson("/api/users/{$user->id}/roles", ['role_ids' => [$role->id]], ['Origin' => self::FOREIGN_ORIGIN])
+            ->assertForbidden();
+    }
+
+    public function test_the_applications_own_origin_may_write(): void
+    {
+        config(['app.url' => 'http://localhost:8000/']);
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+
+        $this->postJson("/api/users/{$user->id}/roles", ['role_ids' => [$role->id]], ['Origin' => 'http://localhost:8000'])
+            ->assertOk();
+    }
+}

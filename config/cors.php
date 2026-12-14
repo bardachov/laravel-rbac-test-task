@@ -21,6 +21,11 @@ return [
     |
     |     CORS_ALLOWED_ORIGINS=https://app.example.com
     |
+    | CORS decides who may read an answer. It does not stop a request that the
+    | browser sends without asking first, such as a form post. Requests that
+    | change something are checked against this same list on the server, in
+    | App\Http\Middleware\RefuseCrossOriginWrites.
+    |
     */
 
     'paths' => ['api/*'],
