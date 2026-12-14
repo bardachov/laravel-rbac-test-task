@@ -1,21 +1,38 @@
-.git
-.github
-# Local environment files can hold real credentials. Only the committed
-# .env.docker, which the image is built from, goes into the build context.
-.env
-.env.*
+# Deny by default: the build context holds only what is allowed below.
+#
+# A file with credentials that sits next to the code on the machine that builds
+# the image (.env.production, Composer's auth.json, an editor's settings folder,
+# anything nobody has thought of yet) therefore cannot end up in the image.
+*
+
+!app
+!bootstrap
+!config
+!database
+!public
+!resources
+!routes
+!storage
+!tests
+!artisan
+!composer.json
+!composer.lock
+!phpunit.xml
+# The image is built from this committed file: `cp .env.docker .env`.
 !.env.docker
-# Caches generated on the host. "php artisan config:cache" writes the host's
-# whole configuration, credentials included, to bootstrap/cache/config.php, and
-# Laravel prefers that file to .env. The image builds its own.
+
+# Inside the allowed folders: nothing that was generated or stored on the host.
+#
+# "php artisan config:cache" writes the host's whole configuration, credentials
+# included, to bootstrap/cache/config.php, and Laravel prefers that file to .env.
 bootstrap/cache/*
 !bootstrap/cache/.gitignore
-vendor
-node_modules
 database/*.sqlite*
-storage/logs/*.log
-storage/framework/cache/data/*
-storage/framework/sessions/*
-storage/framework/views/*
-.phpunit.cache
-.phpunit.result.cache
+public/build
+public/hot
+public/storage
+# Logs, sessions, uploaded files, private keys (storage/*.key). The .gitignore
+# files stay, because they are what keeps the empty folders Laravel needs.
+storage/**
+!storage/**/.gitignore
+**/.DS_Store

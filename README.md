@@ -111,7 +111,7 @@ curl localhost:8000/api/access-logs
 - **POST is idempotent.** Assigning a role the user already has changes nothing, returns 200 and writes nothing to the log.
 - **PUT logs only the difference.** Replacing `[1, 2]` with `[2, 3]` logs "revoked 1" and "granted 3".
 - **DELETE answers 404 for something that is not assigned.** That includes a permission the user only inherits from a role: it has to be removed from the role, or the role from the user.
-- **Validation rejects the whole request** (422) if any id is unknown, duplicated or not an integer, or if the ids arrive as a JSON object (`{"role_ids": {}}`) instead of an array. Nothing is half-applied. An id may be sent as a number or as a numeric string (`"1"`, `"+1"`); it is cast to an integer before it is used.
+- **Validation rejects the whole request** (422) if any id is unknown, duplicated or not an integer, or if the ids arrive as a JSON object (`{"role_ids": {}}`) instead of an array. Nothing is half-applied. Ids have to be JSON integers: `"1"`, `"+1"`, `true` and `1.0` are rejected, because PHP's loose integer check would read every one of them as 1.
 - An unknown user or role is a 404 with `{"message": "Resource not found."}`. So is an id that is not a number: the routes accept digits only, because MySQL would otherwise read `/api/users/1abc/roles` as user 1.
 
 ## Data model

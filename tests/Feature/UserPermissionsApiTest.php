@@ -163,18 +163,20 @@ class UserPermissionsApiTest extends TestCase
         $this->assertDatabaseCount('permission_user', 1);
     }
 
-    public function test_an_id_sent_as_a_string_means_the_same_as_the_integer(): void
+    public function test_an_id_that_is_not_a_json_integer_is_rejected(): void
     {
         $user = User::factory()->create();
         $permission = Permission::factory()->create();
         $user->permissions()->attach($permission);
+        $url = "/api/users/{$user->id}/permissions";
 
-        // "+1" passes the integer rule. Passed on as a string it made sync()
-        // detach permission 1 and never attach it again.
-        $this->putJson("/api/users/{$user->id}/permissions", ['permission_ids' => ['+'.$permission->id]])
-            ->assertOk()
-            ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $permission->id);
+        // The plain "integer" rule lets all of these through as id 1. Passed on
+        // to sync(), "+1" detached permission 1 and never attached it again.
+        foreach (['+'.$permission->id, (string) $permission->id, true] as $notAnInteger) {
+            $this->putJson($url, ['permission_ids' => [$notAnInteger]])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('permission_ids.0');
+        }
 
         $this->assertDatabaseHas('permission_user', ['user_id' => $user->id, 'permission_id' => $permission->id]);
         $this->assertDatabaseEmpty('access_logs');

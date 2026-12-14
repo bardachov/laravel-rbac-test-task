@@ -161,20 +161,29 @@ class UserRolesApiTest extends TestCase
         $this->assertDatabaseCount('role_user', 1);
     }
 
-    public function test_an_id_sent_as_a_string_means_the_same_as_the_integer(): void
+    public function test_an_id_that_is_not_a_json_integer_is_rejected(): void
     {
         $user = User::factory()->create();
         $role = Role::factory()->create();
         $user->roles()->attach($role);
+        $url = "/api/users/{$user->id}/roles";
 
-        // "+1" passes the integer rule. Passed on as a string it made sync()
-        // detach role 1 and never attach it again.
-        $this->putJson("/api/users/{$user->id}/roles", ['role_ids' => ['+'.$role->id]])
-            ->assertOk()
-            ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $role->id);
+        // The plain "integer" rule lets all of these through as id 1. Passed on
+        // to sync(), "+1" detached role 1 and never attached it again.
+        foreach (['+'.$role->id, (string) $role->id, true] as $notAnInteger) {
+            $this->putJson($url, ['role_ids' => [$notAnInteger]])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('role_ids.0');
+            $this->postJson($url, ['role_ids' => [$notAnInteger]])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('role_ids.0');
+        }
 
-        $this->postJson("/api/users/{$user->id}/roles", ['role_ids' => [(string) $role->id]])->assertOk();
+        // A float needs a raw body: PHP's json_encode() would write 1.0 as 1.
+        $headers = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'];
+        $this->call('PUT', $url, server: $headers, content: '{"role_ids": ['.$role->id.'.0]}')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('role_ids.0');
 
         $this->assertDatabaseHas('role_user', ['user_id' => $user->id, 'role_id' => $role->id]);
         $this->assertDatabaseEmpty('access_logs');

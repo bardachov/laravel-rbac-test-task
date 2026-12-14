@@ -21,24 +21,24 @@ class PermissionIdsRequest extends FormRequest
             // PUT replaces the whole set, so an empty list is meaningful there
             // ("remove every permission"). For POST an empty list is a client mistake.
             'permission_ids' => [$this->isMethod('PUT') ? 'present' : 'required', new JsonList($this)],
-            'permission_ids.*' => ['integer', 'distinct', Rule::exists(Permission::class, 'id')],
+            'permission_ids.*' => ['integer:strict', 'distinct', Rule::exists(Permission::class, 'id')],
         ];
     }
 
     /**
-     * The validated ids as integers.
+     * The validated ids.
      *
-     * The "integer" rule also accepts strings such as "1" and "+1". Eloquent's
-     * sync() compares ids as strings, so "+1" would detach permission 1 and never
-     * attach it again. Nothing but real integers leaves this class.
+     * "integer:strict" accepts JSON integers only. The plain "integer" rule also
+     * lets "1", "+1", true and 1.0 through, and Eloquent's sync() compares ids
+     * as strings: "+1" used to detach permission 1 and never attach it again.
      *
      * @return list<int>
      */
     public function permissionIds(): array
     {
-        /** @var list<int|string> $ids */
+        /** @var list<int> $ids */
         $ids = $this->validated('permission_ids');
 
-        return array_map(intval(...), $ids);
+        return $ids;
     }
 }
