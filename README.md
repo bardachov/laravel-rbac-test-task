@@ -107,6 +107,18 @@ curl localhost:8000/api/access-logs
 }
 ```
 
+### Postman collection
+
+[`postman/roles-and-permissions.postman_collection.json`](postman/roles-and-permissions.postman_collection.json) has a request for every route: 60 requests, the calls that must work and, next to them, the ones that must fail. Import the file into Postman. The collection variable `baseUrl` is `http://localhost:8000`.
+
+Every request carries tests, so the collection is also an end-to-end check over real HTTP:
+
+```bash
+npx newman run postman/roles-and-permissions.postman_collection.json
+```
+
+The tests expect the demo data. Requests that change something work on user 6 and on the operator role, and each folder puts back what it changed: a full run leaves the assignments as they were seeded, only the audit log grows. CI runs the collection against MySQL, and a PHPUnit test fails when a route has no request in it.
+
 ### Behaviour worth knowing
 
 - **POST is idempotent.** Assigning a role the user already has changes nothing, returns 200 and writes nothing to the log.
@@ -193,7 +205,8 @@ Where to look:
 | `app/Rules/JsonList.php` | Rejects a JSON object where a list of ids is expected (PHP decodes `{}` and `[]` to the same empty array) |
 | `routes/api.php` | All routes on one page |
 | `database/migrations`, `database/seeders` | Schema and demo data |
-| `tests/Feature` | 64 tests: relationships, effective permissions, every endpoint, the audit log, the seeder |
+| `tests/Feature` | 66 tests: relationships, effective permissions, every endpoint, the audit log, the seeder, the Postman collection |
+| `postman` | The Postman collection: every route, with tests |
 
 ## Design decisions
 
@@ -222,12 +235,12 @@ Where to look:
 ## Quality checks
 
 ```bash
-composer test      # 64 feature tests
+composer test      # 66 feature tests
 composer lint      # Laravel Pint
 composer analyse   # Larastan (PHPStan) at level 8
 ```
 
-GitHub Actions runs all three on every push, and runs the test suite a second time against MySQL 8.4.
+GitHub Actions runs all three on every push, runs the test suite a second time against MySQL 8.4, and then runs the Postman collection against a server started on that MySQL.
 
 ## Limitations
 

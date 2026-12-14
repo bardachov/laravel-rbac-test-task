@@ -66,3 +66,24 @@ jobs:
           DB_DATABASE: testing
           DB_USERNAME: root
           DB_PASSWORD: secret
+
+      # The Postman collection has a request for every route and tests on each
+      # of them. Running it here is the end-to-end check: real HTTP, MySQL, the
+      # demo data from the seeder.
+      - name: Postman collection against a running server
+        run: |
+          php artisan migrate:fresh --seed --force
+          php artisan serve --port=8000 > serve.log 2>&1 &
+          timeout 30 sh -c 'until curl -fs http://127.0.0.1:8000/up > /dev/null; do sleep 1; done'
+          npx --yes newman@6.2.3 run postman/roles-and-permissions.postman_collection.json
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: testing
+          DB_USERNAME: root
+          DB_PASSWORD: secret
+
+      - name: Server log
+        if: failure()
+        run: cat serve.log
