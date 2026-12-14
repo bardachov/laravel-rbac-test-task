@@ -4,6 +4,8 @@ A test task for a Laravel backend position: users, roles and permissions with cl
 
 Built with Laravel 13 (PHP 8.3 or newer). Tested on SQLite and MySQL 8.4.
 
+A one-page summary of the requirements, decisions and limits, in Ukrainian: [DECISIONS.md](DECISIONS.md).
+
 ## The task
 
 > Create the structure: Users, Roles, Permissions. A user can have roles and can have permissions. A role can have permissions. Good Eloquent relationships matter.
