@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Fruitcake\Cors\CorsService;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -34,6 +35,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class RefuseCrossOriginWrites
 {
+    public function __construct(private readonly CorsService $cors) {}
+
     public function handle(Request $request, Closure $next): Response
     {
         // isMethodSafe() sees the method after _method was applied, which is
@@ -51,7 +54,7 @@ final class RefuseCrossOriginWrites
         $origin = $request->headers->get('Origin');
 
         if ($origin !== null) {
-            return ! $this->isOwnOrigin($origin, $request) && ! $this->isAllowed($origin);
+            return ! $this->isOwnOrigin($origin, $request) && ! $this->mayRead($request);
         }
 
         // No Origin header. Browsers still label the request: "same-origin",
@@ -73,43 +76,20 @@ final class RefuseCrossOriginWrites
     }
 
     /**
-     * The same list CORS uses, so that an origin that may read may also write,
-     * plus the origin in APP_URL. Behind a proxy that ends TLS the request
-     * arrives as http while the page's origin is https, and only APP_URL
-     * knows the public address.
+     * An origin that may read may also write. The question goes to the very
+     * service that answers CORS for Laravel (HandleCors), so both read the
+     * list the same way: an exact origin, "https://*.example.com", a pattern.
+     *
+     * APP_URL is deliberately not consulted. It keeps its value when APP_PORT
+     * moves the API, and would then vouch for whatever else runs at the old
+     * address. Behind a proxy that ends TLS the request arrives as http while
+     * the page's origin is https: either trust the proxy, so that the request
+     * shows its public address, or list that origin in CORS_ALLOWED_ORIGINS.
      */
-    private function isAllowed(string $origin): bool
+    private function mayRead(Request $request): bool
     {
-        /** @var list<string> $allowed */
-        $allowed = config('cors.allowed_origins', []);
+        $this->cors->setOptions(config()->array('cors'));
 
-        if (in_array('*', $allowed, true) || in_array($origin, $allowed, true) || $origin === $this->ownOrigin()) {
-            return true;
-        }
-
-        /** @var list<string> $patterns */
-        $patterns = config('cors.allowed_origins_patterns', []);
-
-        foreach ($patterns as $pattern) {
-            if (preg_match($pattern, $origin) === 1) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * APP_URL without a path: "http://localhost:8000/" gives "http://localhost:8000".
-     */
-    private function ownOrigin(): ?string
-    {
-        $url = parse_url((string) config('app.url'));
-
-        if (! isset($url['scheme'], $url['host'])) {
-            return null;
-        }
-
-        return $url['scheme'].'://'.$url['host'].(isset($url['port']) ? ':'.$url['port'] : '');
+        return $this->cors->isOriginAllowed($request);
     }
 }

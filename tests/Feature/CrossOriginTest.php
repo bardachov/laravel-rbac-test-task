@@ -141,13 +141,57 @@ class CrossOriginTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_the_applications_own_origin_may_write(): void
+    public function test_a_wildcard_origin_in_the_configuration_may_write_as_well_as_read(): void
     {
-        config(['app.url' => 'http://localhost:8000/']);
+        // CORS accepts "*" inside an origin. The check on writes has to read
+        // the list the same way, or the front end may read but not change.
+        config(['cors.allowed_origins' => ['https://*.example.com']]);
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+        $headers = ['Origin' => 'https://app.example.com'];
+
+        $this->getJson('/api/users', $headers)
+            ->assertOk()
+            ->assertHeader('Access-Control-Allow-Origin', 'https://app.example.com');
+
+        $this->postJson("/api/users/{$user->id}/roles", ['role_ids' => [$role->id]], $headers)->assertOk();
+        $this->deleteJson("/api/users/{$user->id}/roles/{$role->id}", [], $headers)->assertNoContent();
+
+        // The wildcard stands for a subdomain, not for any text around the name.
+        $this->postJson("/api/users/{$user->id}/roles", ['role_ids' => [$role->id]], ['Origin' => 'https://app.example.com.evil.example'])
+            ->assertForbidden();
+        $this->assertSame(0, $user->roles()->count());
+    }
+
+    public function test_an_origin_matched_by_a_pattern_in_the_configuration_may_write(): void
+    {
+        config(['cors.allowed_origins_patterns' => ['#^https://pr-\d+\.preview\.example\.com\z#']]);
         $user = User::factory()->create();
         $role = Role::factory()->create();
 
-        $this->postJson("/api/users/{$user->id}/roles", ['role_ids' => [$role->id]], ['Origin' => 'http://localhost:8000'])
+        $this->postJson("/api/users/{$user->id}/roles", ['role_ids' => [$role->id]], ['Origin' => 'https://pr-42.preview.example.com'])
+            ->assertOk();
+        $this->deleteJson("/api/users/{$user->id}/roles/{$role->id}", [], ['Origin' => 'https://pr-x.preview.example.com'])
+            ->assertForbidden();
+    }
+
+    public function test_the_address_in_app_url_gets_no_pass_when_the_api_listens_elsewhere(): void
+    {
+        // APP_URL keeps saying localhost:8000 when APP_PORT moves the API to
+        // 8080. Whatever else then runs on port 8000 is another application,
+        // and its pages are foreign.
+        config(['app.url' => 'http://localhost:8000']);
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+
+        $this->postJson("http://localhost:8080/api/users/{$user->id}/roles", ['role_ids' => [$role->id]], ['Origin' => 'http://localhost:8000'])
+            ->assertForbidden();
+        $this->assertSame(0, $user->roles()->count());
+
+        // Listed on purpose, it may write like any other allowed origin.
+        config(['cors.allowed_origins' => ['http://localhost:8000']]);
+
+        $this->postJson("http://localhost:8080/api/users/{$user->id}/roles", ['role_ids' => [$role->id]], ['Origin' => 'http://localhost:8000'])
             ->assertOk();
     }
 

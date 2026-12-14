@@ -207,7 +207,7 @@ Where to look:
 | `app/Http/Middleware/RefuseUnknownHosts.php` | Answers 400 to a host name the application is not known by, which is what DNS rebinding relies on |
 | `routes/api.php` | All routes on one page |
 | `database/migrations`, `database/seeders` | Schema and demo data |
-| `tests/Feature` | 96 tests: relationships, effective permissions, every endpoint, the audit log, the seeder, the Postman collection |
+| `tests/Feature` | 98 tests: relationships, effective permissions, every endpoint, the audit log, the seeder, the Postman collection |
 | `postman` | The Postman collection: every route, with tests |
 
 ## Design decisions
@@ -237,7 +237,7 @@ Where to look:
 ## Quality checks
 
 ```bash
-composer test      # 96 feature tests
+composer test      # 98 feature tests
 composer lint      # Laravel Pint
 composer analyse   # Larastan (PHPStan) at level 8
 ```
@@ -249,7 +249,7 @@ GitHub Actions runs all three on every push, runs the test suite a second time a
 These are deliberate omissions for a test task, not oversights.
 
 - **No authentication or authorization on the endpoints.** The task did not ask for it. The seam is there: every `AccessManager` method accepts the acting user, the controllers already pass `$request->user()`, and the log has an `actor_id` column. Adding Sanctum and a `can:team.manage` middleware would complete it.
-- **Web pages from other origins are kept out, which is hardening and not authentication.** Without authentication, any page open in a browser on the same machine could otherwise reach `http://localhost:8000`. Reading is closed by CORS: no origin is allowed unless it is listed in `CORS_ALLOWED_ORIGINS` (Laravel's default allows every origin). Writing is not something CORS can close, because some requests are sent without a preflight: an HTML form with `_method=DELETE`, or a `fetch()` whose JSON body is labelled `text/plain; x=/json`, which Laravel still parses as JSON. So the `RefuseCrossOriginWrites` middleware answers 403 to a POST, PUT or DELETE whose `Origin` is neither on that list nor the address the request itself was sent to. The second half matters for a page the API serves itself: it may write whether it was opened at `localhost:8000`, at `127.0.0.1:8000` or at another `APP_PORT`. That comparison would be worthless if the API answered to any host name, because a page that points its own domain at `127.0.0.1` (DNS rebinding) has an `Origin` equal to its `Host`, and could also read everything as a same-origin page. So `RefuseUnknownHosts` answers 400 unless the host is `localhost`, `127.0.0.1`, `[::1]` or the host of `APP_URL`. Laravel's own `TrustHosts` would do this, but it switches itself off in the `local` environment and in tests. curl, Postman and server-to-server clients send no `Origin` and are not affected.
+- **Web pages from other origins are kept out, which is hardening and not authentication.** Without authentication, any page open in a browser on the same machine could otherwise reach `http://localhost:8000`. Reading is closed by CORS: no origin is allowed unless it is listed in `CORS_ALLOWED_ORIGINS` (Laravel's default allows every origin). Writing is not something CORS can close, because some requests are sent without a preflight: an HTML form with `_method=DELETE`, or a `fetch()` whose JSON body is labelled `text/plain; x=/json`, which Laravel still parses as JSON. So the `RefuseCrossOriginWrites` middleware answers 403 to a POST, PUT or DELETE whose `Origin` is neither on that list nor the address the request itself was sent to. The list is read by the same service that answers CORS, so an entry such as `https://*.example.com` means the same for reading and for writing. `APP_URL` earns an origin nothing: it keeps its value when `APP_PORT` moves the API, and would then vouch for whatever else runs at the old address. Behind a proxy that ends TLS, either trust the proxy or list the public origin in `CORS_ALLOWED_ORIGINS`. The second half matters for a page the API serves itself: it may write whether it was opened at `localhost:8000`, at `127.0.0.1:8000` or at another `APP_PORT`. That comparison would be worthless if the API answered to any host name, because a page that points its own domain at `127.0.0.1` (DNS rebinding) has an `Origin` equal to its `Host`, and could also read everything as a same-origin page. So `RefuseUnknownHosts` answers 400 unless the host is `localhost`, `127.0.0.1`, `[::1]` or the host of `APP_URL`. Laravel's own `TrustHosts` would do this, but it switches itself off in the `local` environment and in tests. curl, Postman and server-to-server clients send no `Origin` and are not affected.
 - **No permission cache.** `hasPermission()` is one indexed query per call. A product would cache a user's permission set and invalidate it from an `AccessChanged` listener.
 - **The listing scans the `permissions` table.** That is the right trade for a table with tens or hundreds of rows. With about 1,000 permissions and 275 effective ones per user the listing took about 30 ms on MySQL 8.4, most of it PHP hydration. A `UNION` starting from the user's pivot rows was about five times faster but cannot report the origin.
 - **Validation runs one `exists` query per id.** Fine for a handful of ids; a custom rule with a single `WHERE id IN (...)` would fix it.
