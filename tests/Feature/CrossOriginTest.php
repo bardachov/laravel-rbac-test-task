@@ -150,4 +150,35 @@ class CrossOriginTest extends TestCase
         $this->postJson("/api/users/{$user->id}/roles", ['role_ids' => [$role->id]], ['Origin' => 'http://localhost:8000'])
             ->assertOk();
     }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function otherAddressesOfTheApi(): array
+    {
+        return [
+            'the loopback address instead of the name' => ['http://127.0.0.1:8000'],
+            'another port, as APP_PORT sets it' => ['http://localhost:8080'],
+            'the IPv6 loopback address' => ['http://[::1]:8000'],
+        ];
+    }
+
+    #[DataProvider('otherAddressesOfTheApi')]
+    public function test_a_page_the_api_serves_itself_may_write_at_whatever_address_it_was_opened(string $address): void
+    {
+        // APP_URL names one address. The same server answers at others, and a
+        // page opened there is not a foreign page: its origin is the address
+        // the request itself was sent to.
+        config(['app.url' => 'http://localhost:8000']);
+        $user = User::factory()->create();
+        $role = Role::factory()->create();
+
+        $this->postJson("{$address}/api/users/{$user->id}/roles", ['role_ids' => [$role->id]], ['Origin' => $address])
+            ->assertOk();
+
+        // Another port on that host is another origin, as before.
+        $this->deleteJson("{$address}/api/users/{$user->id}/roles/{$role->id}", [], ['Origin' => 'http://localhost:3000'])
+            ->assertForbidden()
+            ->assertExactJson(['message' => 'Requests from this origin may not change anything.']);
+    }
 }

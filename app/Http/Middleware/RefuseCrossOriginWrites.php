@@ -28,6 +28,9 @@ use Symfony\Component\HttpFoundation\Response;
  * cannot set or remove those headers. curl, Postman and other servers send
  * neither and are let through: they can reach the API anyway, and they are not
  * what this guards against.
+ *
+ * A page the API serves itself is not foreign, at whatever address it was
+ * opened: http://127.0.0.1:8000, or another port when APP_PORT moves it.
  */
 final class RefuseCrossOriginWrites
 {
@@ -36,7 +39,8 @@ final class RefuseCrossOriginWrites
         // isMethodSafe() sees the method after _method was applied, which is
         // the one the router acts on.
         if (! $request->isMethodSafe() && $this->comesFromAForeignPage($request)) {
-            abort(403, 'Requests from this origin may not change anything.');
+            // Not abort(): with APP_DEBUG on that would add a stack trace.
+            return response()->json(['message' => 'Requests from this origin may not change anything.'], 403);
         }
 
         return $next($request);
@@ -47,7 +51,7 @@ final class RefuseCrossOriginWrites
         $origin = $request->headers->get('Origin');
 
         if ($origin !== null) {
-            return ! $this->isAllowed($origin);
+            return ! $this->isOwnOrigin($origin, $request) && ! $this->isAllowed($origin);
         }
 
         // No Origin header. Browsers still label the request: "same-origin",
@@ -57,8 +61,22 @@ final class RefuseCrossOriginWrites
     }
 
     /**
+     * The page comes from the address this very request was sent to: same
+     * scheme, host and port. Comparing with the Host header is safe only
+     * because RefuseUnknownHosts has already turned away every host name the
+     * application does not know. Otherwise a page on evil.example, re-pointed
+     * at 127.0.0.1, would pass: its Origin and its Host are both evil.example.
+     */
+    private function isOwnOrigin(string $origin, Request $request): bool
+    {
+        return $origin === $request->getSchemeAndHttpHost();
+    }
+
+    /**
      * The same list CORS uses, so that an origin that may read may also write,
-     * plus the application's own origin.
+     * plus the origin in APP_URL. Behind a proxy that ends TLS the request
+     * arrives as http while the page's origin is https, and only APP_URL
+     * knows the public address.
      */
     private function isAllowed(string $origin): bool
     {

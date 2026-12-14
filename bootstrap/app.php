@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\IndexController;
 use App\Http\Middleware\RefuseCrossOriginWrites;
+use App\Http\Middleware\RefuseUnknownHosts;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
         then: fn () => Route::get('/', IndexController::class),
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Every route, the health check included. Appended, so that it runs
+        // after TrustProxies and sees the host name the client really asked for.
+        $middleware->append(RefuseUnknownHosts::class);
+
         $middleware->api(prepend: [RefuseCrossOriginWrites::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
